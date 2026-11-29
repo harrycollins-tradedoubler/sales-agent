@@ -1,0 +1,32 @@
+{
+  "tableId": "9bzL9UsAHvtxUsS0",
+  "name": "appiness_client_intake",
+  "inserted": 0,
+  "updated": 0,
+  "unchanged": 40,
+  "sourceCount": 40,
+  "totalRows": 40,
+  "allSourceAnswersVerified": true,
+  "issues": {
+    "TARGET_GEOGRAPHY_MISSING": 5,
+    "BUDGET_CURRENCY_UNCONFIRMED": 37,
+    "APP_STORE_URL_MISSING": 26,
+    "VTA_UNCONFIRMED": 26,
+    "AD_FORMAT_MISSING": 40,
+    "CAMPAIGN_PERIOD_UNCONFIRMED": 40,
+    "BD_PDM_ASSIGNMENT_REQUIRED": 40,
+    "APPROVED_PRICING_AND_SUPPLY_REQUIRED": 40,
+    "TEST_BUDGET_REQUIRES_REVIEW": 11,
+    "TARGET_GEOGRAPHY_REQUIRES_REVIEW": 9,
+    "SUBMITTER_NAME_MISSING": 1,
+    "MULTI_MARKET_ALLOCATION_REQUIRED": 3,
+    "MMP_NOT_READY_OR_CONFLICT": 2,
+    "VTA_CONFLICT_REVIEW": 1,
+    "BUDGET_CONFLICT_REVIEW": 1,
+    "STORE_URL_INVALID_OR_PLACEHOLDER": 1,
+    "OUT_OF_STORE_JOURNEY_REVIEW": 1,
+    "IOS_LINK_IS_ANDROID_STORE": 1,
+    "APP_NAME_MISSING": 1
+  },
+  "verifiedAt": "2026-11-03T10:52:38.835Z"
+}

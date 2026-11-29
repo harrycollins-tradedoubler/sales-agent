@@ -1,0 +1,71 @@
+{
+  "executionId": "146344",
+  "status": "success",
+  "sheets": [
+    {
+      "sheet": "Client deductions",
+      "tableId": "h0SWa4CEVecnCat7",
+      "tableName": "appiness_sync_client_deductions",
+      "count": 12,
+      "status": "UNCHANGED",
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 12,
+      "missingRetained": 0,
+      "rejected": 0,
+      "issues": [],
+      "duplicates": 0
+    },
+    {
+      "sheet": "All delivery",
+      "tableId": "toc18ZVeryBWANYp",
+      "tableName": "appiness_sync_all_delivery",
+      "count": 6232,
+      "status": "SYNCED_REVIEW_REQUIRED",
+      "inserted": 6232,
+      "updated": 0,
+      "unchanged": 0,
+      "missingRetained": 0,
+      "rejected": 0,
+      "issues": [
+        {
+          "reason": "Source contains hash-only displayed values; retained without guessing",
+          "affectedRows": 4479
+        }
+      ],
+      "duplicates": 0
+    },
+    {
+      "sheet": "UA Fraud",
+      "tableId": "rODtyKirUa2ucHxp",
+      "tableName": "appiness_sync_ua_fraud",
+      "count": 126,
+      "status": "SYNCED",
+      "inserted": 126,
+      "updated": 0,
+      "unchanged": 0,
+      "missingRetained": 0,
+      "rejected": 0,
+      "issues": [],
+      "duplicates": 0
+    },
+    {
+      "sheet": "CTV Fraud",
+      "tableId": "mNcXyqAWPZ85mfQS",
+      "tableName": "appiness_sync_ctv_fraud",
+      "count": 110,
+      "status": "SYNCED",
+      "inserted": 110,
+      "updated": 0,
+      "unchanged": 0,
+      "missingRetained": 0,
+      "rejected": 0,
+      "issues": [],
+      "duplicates": 0
+    }
+  ],
+  "sourceEdited": false,
+  "deleted": 0,
+  "scheduleEnabled": false,
+  "verifiedAt": "2026-11-03T09:58:24.640Z"
+}

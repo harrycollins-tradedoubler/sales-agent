@@ -1,0 +1,23 @@
+{
+  "executionId": "139935",
+  "campaignId": "APP-DEMO-139935",
+  "status": "PENDING_SUPPLY",
+  "draftStatus": "AI_DRAFT_FOR_REVIEW",
+  "aiReview": {
+    "summary": "DemoShop is a fictional shopping app seeking completed registrations on Android in Germany. The budget is EUR 5,250 over 30 days. The model is CPI + registration, with both installs and completed registrations billable. Tracking is Ready, view-through attribution is disabled, and supply is pending.",
+    "questions": [],
+    "conflicts": []
+  },
+  "aiDraft": {
+    "coverNote": "This fictional Appiness demo for DemoShop targets completed registrations on Android in Germany, with installs and completed registrations billable and view-through attribution disabled. The campaign remains pending Supply confirmation of delivery and publisher costs.",
+    "nextSteps": [
+      "Obtain Supply confirmation of delivery availability and publisher costs.",
+      "Review the demo proposal after Supply confirmation before proceeding."
+    ]
+  },
+  "publisherCost": null,
+  "grossMargin": null,
+  "persisted": true,
+  "workflowUnpublished": true,
+  "verifiedAt": "2026-10-29T10:42:29.507Z"
+}

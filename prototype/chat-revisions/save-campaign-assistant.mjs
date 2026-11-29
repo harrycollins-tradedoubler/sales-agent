@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {request,host} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const read=name=>JSON.parse(fs.readFileSync(new URL('./'+name,import.meta.url)));
+const desired=read('campaign-assistant.workflow.json'),snapshot=read('before-campaign-assistant.json'),id='w5gxuubmKHMZrc1o';
+const before=request('workflows/'+id);assert.equal(before.active,false);assert.equal(before.versionId,snapshot.versionId,'Requested workflow changed since the backup');
+const teamsBefore=request('workflows/tmxmOv15c3EbFh1W');
+request('workflows/'+id,{method:'PUT',body:desired});const after=request('workflows/'+id);
+assert.equal(after.name,desired.name);assert.deepEqual(after.nodes,desired.nodes);assert.deepEqual(after.connections,desired.connections);assert.equal(after.active,false);
+assert.equal(after.nodes.find(n=>n.type.endsWith('.chatTrigger')).parameters.public,false);
+const teamsAfter=request('workflows/tmxmOv15c3EbFh1W');assert.equal(teamsAfter.versionId,teamsBefore.versionId);assert.equal(teamsAfter.active,teamsBefore.active);
+const record={id,name:after.name,url:new URL('/workflow/'+id,host).href,active:false,publicChat:false,formCampaignCount:40,nodeCount:after.nodes.length,versionId:after.versionId,verifiedAt:new Date().toISOString()};
+fs.writeFileSync(new URL('./n8n-workflow.json',import.meta.url),JSON.stringify(record,null,2));console.log(JSON.stringify(record));

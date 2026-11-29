@@ -1,0 +1,96 @@
+{
+  "name": "Appiness — SharePoint to Data Table Sync Pilot",
+  "nodes": [
+    {
+      "id": "ea6e8c53-3922-468c-9b6e-f323d61862ce",
+      "name": "Test source access",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "7a18e487-f467-495c-93b1-7ea6f79a2eb9",
+      "name": "Resolve SharePoint workbook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        240
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/shares/u!aHR0cHM6Ly90cmFkZWRvdWJsZXJncm91cC5zaGFyZXBvaW50LmNvbS86eDovcy9URF9BcHAvSVFBSGlWM3NacTJqUzZzSGotTmxDenFJQVROU0VKcXNudFhyazU3OUhOaVJjYWc_ZT1wU0FBWTY/driveItem?$select=id,name,parentReference,eTag,lastModifiedDateTime,webUrl,size",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftExcelOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "microsoftExcelOAuth2Api": {
+          "id": "E3yG3eQSTfJEDfeA",
+          "name": "Microsoft Excel account"
+        }
+      }
+    },
+    {
+      "id": "3ef724f9-d7f6-45b0-8006-347efc574be5",
+      "name": "List source worksheets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        240
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $json.parentReference.driveId + \"/items/\" + $json.id + \"/workbook/worksheets\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftExcelOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "microsoftExcelOAuth2Api": {
+          "id": "E3yG3eQSTfJEDfeA",
+          "name": "Microsoft Excel account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Test source access": {
+      "main": [
+        [
+          {
+            "node": "Resolve SharePoint workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve SharePoint workbook": {
+      "main": [
+        [
+          {
+            "node": "List source worksheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London",
+    "saveManualExecutions": true,
+    "executionTimeout": 120
+  }
+}

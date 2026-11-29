@@ -1,0 +1,31 @@
+{
+  "verifiedAt": "2026-11-11T14:18:16.008Z",
+  "checks": [
+    {
+      "label": "initial",
+      "id": "179905",
+      "status": "success",
+      "lastNode": "Display v2 review result"
+    },
+    {
+      "label": "revision",
+      "id": "179910",
+      "status": "success",
+      "lastNode": "Display v2 review result"
+    },
+    {
+      "label": "duplicate",
+      "id": "179935",
+      "status": "success",
+      "lastNode": "Display submission notice",
+      "notice": "DUPLICATE_BLOCKED"
+    },
+    {
+      "label": "stale",
+      "id": "179936",
+      "status": "success",
+      "lastNode": "Display submission notice",
+      "notice": "STALE_REVIEW_BLOCKED"
+    }
+  ]
+}

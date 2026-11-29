@@ -1,0 +1,322 @@
+[
+  {
+    "id": "FORM-001",
+    "advertiser": "Mes comptes - LCL",
+    "sourceSubmissionId": "1",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:1",
+    "sourceFingerprint": "1bebc75c58e6e5602c7632d1bc0a2910d025f1a82fda45a175f5ce6af61d36b7",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-002",
+    "advertiser": "Toks",
+    "sourceSubmissionId": "2",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:2",
+    "sourceFingerprint": "9178083c373a8d98695063009bb1c8c7ad61586052aa2488bc3fbee7ded329bf",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-003",
+    "advertiser": "Pull & Bear",
+    "sourceSubmissionId": "3",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:3",
+    "sourceFingerprint": "d7f898bb5fb99a39767d882da0db2669d489d4a2f9fd0427afdf6794da4e8a47",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-004",
+    "advertiser": "Leovegas",
+    "sourceSubmissionId": "4",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:4",
+    "sourceFingerprint": "08b7123dd202ea819b159df4852b2cd4c2213902396b5e222a80a9b0f611c9e1",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-005",
+    "advertiser": "Cooltra",
+    "sourceSubmissionId": "5",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:5",
+    "sourceFingerprint": "6e41ec0c7f5dda98dbbabef49f8797bfa135ee09a236197fb366ac05a84628bf",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-006",
+    "advertiser": "Imagin bank",
+    "sourceSubmissionId": "6",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:6",
+    "sourceFingerprint": "706139b1cb9519a62012e538ee7c9e8fe63258044a9bb9a9a6da29e9a65010b8",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-007",
+    "advertiser": "Dafiti: Moda e Beleza online - Google Play / Dafiti: Moda e Beleza online - App Store",
+    "sourceSubmissionId": "7",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:7",
+    "sourceFingerprint": "1229f361b57e89962d4faf700aa340a0825aa154c39204cfd4b4c83704af61ca",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-008",
+    "advertiser": "Rappi",
+    "sourceSubmissionId": "8",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:8",
+    "sourceFingerprint": "33c299c00f1426f68b93902b0b9c160cbfe8a347c539c80e243b06643812b0dc",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-009",
+    "advertiser": "Americanas",
+    "sourceSubmissionId": "9",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:9",
+    "sourceFingerprint": "1988fe456ecb2fcc05e4f1ddaab0e7a1c9711ceae252ec365e562654044e0a1f",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-010",
+    "advertiser": "Ingresse - Ingressos e Eventos",
+    "sourceSubmissionId": "10",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:10",
+    "sourceFingerprint": "867b761d4c40f19edd8c25d7c507e602a2ea25a1f04800809cd2f57034e2a3ec",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-011",
+    "advertiser": "coches.net",
+    "sourceSubmissionId": "11",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:11",
+    "sourceFingerprint": "6f2353cec42680cd13422cc26c1fdfe5d883296c1800f405febede588cc99195",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-012",
+    "advertiser": "Ametller Origen (https://play.google.com/store/apps/details?id=com.cirici.casaametller&hl=es)",
+    "sourceSubmissionId": "12",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:12",
+    "sourceFingerprint": "02039775cbc81c037251c05d141d212cf658e2db0c995f39812fdafc3c9bad7c",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-013",
+    "advertiser": "Le fIgaro : actualités",
+    "sourceSubmissionId": "13",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:13",
+    "sourceFingerprint": "f1a33ed4b31cbf61394f0463df2bd01f080e2b5776e2bd3886a1e0892f0bcc9a",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-014",
+    "advertiser": "Deblock",
+    "sourceSubmissionId": "14",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:14",
+    "sourceFingerprint": "4514c9a278d1437eb627f21cd2afc27706b8e3f79d06eed3f31347565676c453",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-015",
+    "advertiser": "PHH; Hobbyhall.fi, 220.lv, Kaup24.ee, Pigu.lt",
+    "sourceSubmissionId": "15",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:15",
+    "sourceFingerprint": "cdf0c2e71351012770778cbad7b963f1cebae3d04bc5852d246895987ddb6b0b",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-016",
+    "advertiser": "Buddyfit (https://play.google.com/store/apps/details?id=it.tripix.buddyfit&hl=es)",
+    "sourceSubmissionId": "16",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:16",
+    "sourceFingerprint": "648a685a5c45afff6084dedf39a4bc0449f733d34295f1ac3df5021e13d13a50",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-017",
+    "advertiser": "Imaginbank",
+    "sourceSubmissionId": "17",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:17",
+    "sourceFingerprint": "521bd859856e92ed6b728327a120712a90f87d73c091d69e70cb86a0bd7120aa",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-018",
+    "advertiser": "Parions Sport",
+    "sourceSubmissionId": "18",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:18",
+    "sourceFingerprint": "4a704664c6e35b3b56113d5347eca54d3ac828c3ec68542a0344ae79775f60f6",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-019",
+    "advertiser": "McDonalds (https://play.google.com/store/apps/details?id=com.mcdonalds.mobileapp&hl=es)",
+    "sourceSubmissionId": "19",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:19",
+    "sourceFingerprint": "ce2b3d968c46b73ecabe73bdfab5bcbbb6b69809e473db43f156db96932b2e6c",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-020",
+    "advertiser": "castorama",
+    "sourceSubmissionId": "20",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:20",
+    "sourceFingerprint": "c6c933be841e1693c841cbc63c110158d49c38b0b08484c2d58878a1da8e4309",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-021",
+    "advertiser": "Bestprice.com",
+    "sourceSubmissionId": "21",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:21",
+    "sourceFingerprint": "9359f208d536c2fd4111ba490275900dcc2cb1e50057d44aa0593f4c70103daf",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-022",
+    "advertiser": "Sistecredito",
+    "sourceSubmissionId": "22",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:22",
+    "sourceFingerprint": "371f83e36ebc596d8452478e9cc82c0b84765bdcc137a69934ebed595bbe9224",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-023",
+    "advertiser": "Hinge",
+    "sourceSubmissionId": "23",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:23",
+    "sourceFingerprint": "0d7e72fbb8c0c6fd75fda3be9fef8a9d9641b81a4aa46f2390b89625bc00c0a3",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-024",
+    "advertiser": "Rio Rise (part of Apexplay.games)",
+    "sourceSubmissionId": "24",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:24",
+    "sourceFingerprint": "fc30475b03f9b758b4673668543a8c3ba76e3c3e82458fde74d83755e3f49d4d",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-025",
+    "advertiser": "May",
+    "sourceSubmissionId": "25",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:25",
+    "sourceFingerprint": "b651df90c19312f10f115f77dee0057147e13a061f8ceb646088eef957ef7211",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-026",
+    "advertiser": "Betclic",
+    "sourceSubmissionId": "26",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:26",
+    "sourceFingerprint": "8015c54de0d827a99e79da44d88d65b4290f06ef86f67379cc3efe5ec9d9ad38",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-027",
+    "advertiser": "May",
+    "sourceSubmissionId": "27",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:27",
+    "sourceFingerprint": "cfbe441ff27a4cd686a20a70273fcb70e41bf2345e8cce97eb092f64d9f04c58",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-028",
+    "advertiser": "Betclic Poland",
+    "sourceSubmissionId": "28",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:28",
+    "sourceFingerprint": "6a6d5ea9cf803eeaa786b1316097c6d73cebc35f0becd1a23df7c519453d45de",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-029",
+    "advertiser": "Betclic Portugal",
+    "sourceSubmissionId": "29",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:29",
+    "sourceFingerprint": "fe62fcb9f0db238e554904751d0ebaf8dfd8d766eee27d4f71cc38655ae3bf07",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-030",
+    "advertiser": "https://play.google.com/store/apps/details?id=com.liligo.android&hl=fr",
+    "sourceSubmissionId": "30",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:30",
+    "sourceFingerprint": "1c682d73c01d1441af8bd80b6de5090cffc2ec53588e7fb28208f1c8a4061a81",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-031",
+    "advertiser": "Burger King Deutschland",
+    "sourceSubmissionId": "31",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:31",
+    "sourceFingerprint": "3e92fb647f338af02a0731f1e9aa2ae2424a75ea48981d9b567592e3fcb54486",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-032",
+    "advertiser": "Frisco- zakupy z dostawą",
+    "sourceSubmissionId": "32",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:32",
+    "sourceFingerprint": "a42beae07f0e228f5b799512af78a6e48aeeda022920fd386b25f9a06610e856",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-033",
+    "advertiser": "Play24",
+    "sourceSubmissionId": "33",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:33",
+    "sourceFingerprint": "4d3848997ea1e07ef10dc7888e40913fb83330cb0d6bf2c37f61887c7bf84db3",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-034",
+    "advertiser": "MODIVO - odzież, buty, trendy",
+    "sourceSubmissionId": "34",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:34",
+    "sourceFingerprint": "7bd7e6a96c609422a8af302ecb940b08c5b3c88fa591a7ee28e820ec22b464f7",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-035",
+    "advertiser": "Hacoo App",
+    "sourceSubmissionId": "35",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:35",
+    "sourceFingerprint": "cec9405b78440ffc4152d32c1b59b545870ba1c9336cedc6e54fc05433344b94",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-036",
+    "advertiser": "eobuwie.pl - sneakers & styl",
+    "sourceSubmissionId": "36",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:36",
+    "sourceFingerprint": "f1cf4d251dbd1991588b7cff6dfe1e49002e90f15fce59c71a6c44077ab1e40c",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-037",
+    "advertiser": "(app name missing)",
+    "sourceSubmissionId": "37",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:37",
+    "sourceFingerprint": "5461ad855d4814bb8143faccef42bc677835c9d68c60423ca4820f3aad1c48dc",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-038",
+    "advertiser": "Gnammus",
+    "sourceSubmissionId": "38",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:38",
+    "sourceFingerprint": "89de2e5db7c0911bff280a097179476d2c95558a69ee7b22eef4330c6f3ad977",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-039",
+    "advertiser": "Massima Tranquillità",
+    "sourceSubmissionId": "39",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:39",
+    "sourceFingerprint": "fb08f715fe4689ddb2ae201199d0d7c45c2f70a28ea57fbc5a3ba607cc4ec828",
+    "status": "INTAKE_REVIEW_ONLY"
+  },
+  {
+    "id": "FORM-040",
+    "advertiser": "BBVA",
+    "sourceSubmissionId": "40",
+    "sourceLeadId": "APN-FORM-EXPORT-2026-11-03:40",
+    "sourceFingerprint": "3ecb19cff7467f4e6f257cae3ff42316854e1a8668bae8a5eecad91bcccdd759",
+    "status": "INTAKE_REVIEW_ONLY"
+  }
+]

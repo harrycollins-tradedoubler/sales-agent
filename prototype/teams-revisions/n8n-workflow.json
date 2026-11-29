@@ -1,0 +1,16 @@
+{
+  "id": "tmxmOv15c3EbFh1W",
+  "url": "https://coe-n8n.coe-untrust-eu-de.prod.tddrift.net/workflow/tmxmOv15c3EbFh1W",
+  "name": "Appiness Sales — Teams Chat Revision Prototype",
+  "active": true,
+  "sourceWorkflowId": "w5gxuubmKHMZrc1o",
+  "sourceVersionId": "091d71e4-9a43-4d76-9d47-2b2fa2f93281",
+  "phase": "form-campaigns-live-verified",
+  "nodeCount": 19,
+  "verifiedAt": "2026-11-03T16:26:13.546Z",
+  "mode": "polling",
+  "activatedAt": "2026-11-03T16:05:32.776Z",
+  "lastVerifiedExecution": "147074",
+  "formCampaignCount": 40,
+  "lastFormVerifiedExecution": "147120"
+}

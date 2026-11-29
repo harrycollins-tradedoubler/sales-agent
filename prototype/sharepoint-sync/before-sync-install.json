@@ -1,0 +1,166 @@
+{
+  "updatedAt": "2026-11-03T09:32:09.657Z",
+  "createdAt": "2026-11-03T09:26:15.697Z",
+  "id": "JEBtWedJf3ZUU3nU",
+  "name": "Appiness — SharePoint to Data Table Sync Pilot",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "ea6e8c53-3922-468c-9b6e-f323d61862ce",
+      "name": "Test source access",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "7a18e487-f467-495c-93b1-7ea6f79a2eb9",
+      "name": "Resolve SharePoint workbook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        240
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/shares/u!aHR0cHM6Ly90cmFkZWRvdWJsZXJncm91cC5zaGFyZXBvaW50LmNvbS86eDovcy9URF9BcHAvSVFBSGlWM3NacTJqUzZzSGotTmxDenFJQVROU0VKcXNudFhyazU3OUhOaVJjYWc_ZT1wU0FBWTY/driveItem?$select=id,name,parentReference,eTag,lastModifiedDateTime,webUrl,size",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "3ef724f9-d7f6-45b0-8006-347efc574be5",
+      "name": "List source worksheets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        240
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $json.parentReference.driveId + \"/items/\" + $json.id + \"/workbook/worksheets\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "source-client-deductions",
+      "name": "Read Client deductions range",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        840,
+        240
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/drives/b!H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx/items/01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI/workbook/worksheets/Client%20deductions/usedRange(valuesOnly=true)",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Test source access": {
+      "main": [
+        [
+          {
+            "node": "Resolve SharePoint workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve SharePoint workbook": {
+      "main": [
+        [
+          {
+            "node": "List source worksheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List source worksheets": {
+      "main": [
+        [
+          {
+            "node": "Read Client deductions range",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London",
+    "saveManualExecutions": true,
+    "executionTimeout": 120
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": null,
+  "versionId": "898239c2-09a9-4b2c-95a2-08db5ea9eb89",
+  "activeVersionId": null,
+  "versionCounter": 3,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-11-03T09:26:15.700Z",
+      "createdAt": "2026-11-03T09:26:15.700Z",
+      "role": "workflow:owner",
+      "workflowId": "JEBtWedJf3ZUU3nU",
+      "projectId": "IqHIsdVXEkPdOvJ4",
+      "project": {
+        "updatedAt": "2025-12-08T11:01:04.010Z",
+        "createdAt": "2025-12-08T10:53:25.143Z",
+        "id": "IqHIsdVXEkPdOvJ4",
+        "name": "Harry Collins <harry.collins@tradedoubler.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "e6892419-3e4b-495f-b77a-39cdb99070d6"
+      }
+    }
+  ],
+  "tags": [],
+  "activeVersion": null
+}

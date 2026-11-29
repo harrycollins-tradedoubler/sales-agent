@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {request} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const config=JSON.parse(fs.readFileSync(new URL('./config.json',import.meta.url)));
+const name='appiness_teams_revision_demo_sessions';
+const columns=JSON.parse(fs.readFileSync(new URL('../chat-revisions/table.json',import.meta.url))).columns;
+const list=request('data-tables?limit=100');assert.equal(list.nextCursor??null,null);
+let table=list.data.find(t=>t.name===name&&t.projectId===config.projectId);
+if(!table)table=request('data-tables',{method:'POST',body:{name,projectId:config.projectId,columns}});
+if(!table.columns)table=request('data-tables/'+table.id);
+for(const c of columns)assert.equal(table.columns.find(t=>t.name===c.name)?.type,c.type);
+fs.writeFileSync(new URL('./table.json',import.meta.url),JSON.stringify({id:table.id,name,projectId:config.projectId,columns},null,2));
+console.log(JSON.stringify({id:table.id,name}));

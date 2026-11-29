@@ -1,0 +1,24 @@
+{
+  "workflowId": "tmxmOv15c3EbFh1W",
+  "active": true,
+  "formCampaignCount": 40,
+  "uniqueFormIds": true,
+  "sourceUnchanged": true,
+  "existingDemoPreserved": true,
+  "liveFormLookup": {
+    "id": "FORM-027",
+    "name": "May",
+    "delivered": true,
+    "financialForecastInvented": false
+  },
+  "liveDemoCopy": {
+    "id": "CHAT-002",
+    "sourceId": "FORM-031",
+    "budget": 3500,
+    "grossProfit": 1050,
+    "originalBriefUnchanged": true
+  },
+  "executionId": "147120",
+  "replyMessageId": "1793723015133",
+  "verifiedAt": "2026-11-03T16:24:11.625Z"
+}

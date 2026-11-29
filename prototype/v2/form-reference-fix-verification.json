@@ -1,0 +1,14 @@
+{
+  "campaignId": "APP-DEMO- HARRY TEST",
+  "execution": "179964",
+  "status": "success",
+  "lastNode": "Display v2 review result",
+  "proposalVersion": 1,
+  "proposalStatus": "READY_FOR_HUMAN_REVIEW",
+  "emailDelivery": {
+    "recipient": "harry.collins@tradedoubler.com",
+    "version": 1,
+    "status": "SENT",
+    "at": "2026-11-11T14:26:36.425Z"
+  }
+}

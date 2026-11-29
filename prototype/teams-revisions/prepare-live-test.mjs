@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {request,host} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const config=JSON.parse(fs.readFileSync(new URL('./config.json',import.meta.url)));
+const file=new URL('./test-sender.json',import.meta.url);
+if(fs.existsSync(file))throw Error('Test sender already prepared; inspect before sending another message');
+const start={id:randomUUID(),name:'Send one demo test command',type:'n8n-nodes-base.manualTrigger',typeVersion:1,position:[0,240],parameters:{}};
+const send={id:randomUUID(),webhookId:randomUUID(),name:'Post demo command to selected COE chat',type:'n8n-nodes-base.microsoftTeams',typeVersion:2,position:[280,240],credentials:{microsoftTeamsOAuth2Api:{id:config.credential.id,name:config.credential.name}},parameters:{resource:'chatMessage',operation:'create',chatId:{__rl:true,value:config.chatId,mode:'id'},contentType:'text',message:'/appiness Create a campaign for Demo Wolt called Teams pilot test, GEO Germany, budget EUR3500, and use demo supply.',options:{includeLinkToWorkflow:false}}};
+const w=request('workflows',{method:'POST',body:{name:'Appiness Teams — Manual Pilot Test Sender',nodes:[start,send],connections:{[start.name]:{main:[[{node:send.name,type:'main',index:0}]]}},settings:{executionOrder:'v1',timezone:'Europe/London',saveManualExecutions:true,executionTimeout:30}}});
+const record={id:w.id,url:new URL('/workflow/'+w.id,host).href,active:false,purpose:'Send one explicitly labelled fictional pilot command into the selected chat for end-to-end verification'};
+fs.writeFileSync(file,JSON.stringify(record,null,2));console.log(JSON.stringify(record));

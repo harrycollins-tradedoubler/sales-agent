@@ -1,0 +1,13 @@
+from pathlib import Path
+p=Path('prototype/v2/domain.mjs');s=p.read_text(encoding='utf-8');s=s.replace("  const scope = row =>", "  if(brief.adFormat && brief.adFormat!=='Display')return {...base,status:'PRICING_REVIEW_REQUIRED',questions:['The existing fictional CPI/registration pricing and Supply assumptions support the Display demo only. Review CTV-specific rates and Supply before calculating.']};\n  const scope = row =>");p.write_text(s,encoding='utf-8')
+p=Path('prototype/v2/build-workflow.mjs');s=p.read_text(encoding='utf-8')
+s=s.replace("import { buildHandoff } from './handoff.mjs';", "import { buildHandoff } from './handoff.mjs';\nimport {resolveMarketCap} from './market-caps.mjs';")
+s=s.replace("nodes.push(trigger);", "trigger.parameters.formFields.values.push({fieldLabel:'Ad format',fieldType:'dropdown',defaultValue:'Display',requiredField:true,fieldOptions:{values:[{option:'Display'},{option:'CTV'}]}});\nnodes.push(trigger);")
+s=s.replace("market:form.Market,", "market:({'DE':'Germany','UK':'United Kingdom','GB':'United Kingdom','FR':'France','NL':'Netherlands','ES':'Spain','IT':'Italy','PL':'Poland','SE':'Sweden','US':'United States','NORDICS':'Nordics'}[String(form.Market||'').trim().toUpperCase()]||String(form.Market||'').trim()),adFormat:form['Ad format'],")
+s=s.replace("lookup('Read demo R1-R6 resources',tables.resources,2020);", "lookup('Read demo R1-R6 resources',tables.resources,2020);\n// R2 covers all listed markets/formats; fetch it alongside the scoped dummy references.\ndelete nodes.find(n=>n.name==='Read demo R1-R6 resources').parameters.filters;")
+s=s.replace("`${buildHandoff.toString()}\\nconst result=", "`${resolveMarketCap.toString()}\\n${buildHandoff.toString()}\\nconst result=")
+s=s.replace('All reference data is invented.', 'R2 market caps are user-provided; the other reference data is invented. Keep their provenance distinct.')
+s=s.replace('dummy R1-R6 reference data', 'user-provided monthly Display/CTV caps plus dummy R1/R3-R6 reference data')
+s=s.replace('R1-R6 are editable DUMMY resources in the resources Data Table.', 'R2 contains 20 user-provided monthly Display/CTV ranges; R1 and R3-R6 remain dummy resources in the resources Data Table.')
+s=s.replace('Default market cap is 2,500 installs per 30 days.', 'Select Display or CTV explicitly. Minimum volumes are reference ranges, not guaranteed output. DE maximum is 80,000 monthly installs; below-minimum forecasts require review. Monthly caps are applied only to the 30-day demo, without proration.')
+p.write_text(s,encoding='utf-8')

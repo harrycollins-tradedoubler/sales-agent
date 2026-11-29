@@ -1,0 +1,13 @@
+{
+  "sourceWorkflowId": "w5gxuubmKHMZrc1o",
+  "projectId": "IqHIsdVXEkPdOvJ4",
+  "chatId": "19:7c1292a6-6558-432c-8d0b-42ec51fded4a_fd5294bb-3be2-4fee-9016-3ac2450b5fd1@unq.gbl.spaces",
+  "credential": {
+    "id": "lO6U575FUYqv51f2",
+    "name": "Microsoft Teams account 3",
+    "type": "microsoftTeamsOAuth2Api"
+  },
+  "commandPrefix": "/appiness",
+  "replyPrefix": "[Appiness demo]",
+  "pollStartAt": "2026-11-03T16:04:32.832Z"
+}

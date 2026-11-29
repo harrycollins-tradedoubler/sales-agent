@@ -1,0 +1,27 @@
+{
+  "executionId": "139920",
+  "campaignId": "APP-DEMO-139920",
+  "status": "READY_FOR_HUMAN_REVIEW",
+  "draftStatus": "AI_DRAFT_FOR_REVIEW",
+  "aiReview": {
+    "summary": "DemoShop is a fictional shopping app seeking completed registrations on Android in Germany. The brief specifies a EUR 5,250 budget over 30 days, with both installs and completed registrations billable under a CPI + registration model. Tracking is Ready, view-through attribution is disabled, and supply is listed as available.",
+    "questions": [],
+    "conflicts": []
+  },
+  "aiDraft": {
+    "coverNote": "This unapproved demo proposal for fictional DemoShop is ready for human review and covers Android acquisition in Germany, with installs and completed registrations billable. Tracking is ready, view-through attribution is disabled, and supply is listed as available.",
+    "nextSteps": [
+      "Review the demo proposal and its billing model.",
+      "Verify tracking for installs and completed registrations.",
+      "Obtain human approval before proceeding."
+    ]
+  },
+  "installs": 3000,
+  "registrations": 450,
+  "clientSpending": 5250,
+  "publisherCost": 3675,
+  "grossMargin": 0.3,
+  "persisted": true,
+  "workflowUnpublished": true,
+  "verifiedAt": "2026-10-29T10:40:56.612Z"
+}

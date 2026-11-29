@@ -1,0 +1,14 @@
+{
+  "id": "JEBtWedJf3ZUU3nU",
+  "url": "https://coe-n8n.coe-untrust-eu-de.prod.tddrift.net/workflow/JEBtWedJf3ZUU3nU",
+  "name": "Appiness — SharePoint to Data Table Sync Pilot",
+  "active": false,
+  "scheduleEnabled": false,
+  "verifiedAt": "2026-11-03T09:51:37.802Z",
+  "scope": [
+    "Client deductions",
+    "All delivery",
+    "UA Fraud",
+    "CTV Fraud"
+  ]
+}

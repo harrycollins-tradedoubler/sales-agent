@@ -1,0 +1,12 @@
+{
+  "id": "7YIPGbdLHjYTJSBf",
+  "name": "Form Submission Workflow",
+  "active": true,
+  "versionId": "f5992942-5eb8-4e90-9c25-e5c345a2ddfe",
+  "nodeCount": 45,
+  "recipient": "harry.collins@tradedoubler.com",
+  "insertedSupply": [],
+  "initialFormUrl": "https://coe-n8n.coe-untrust-eu-de.prod.tddrift.net/form/be6a4db2-f1b7-432a-90ff-4c57d3908177",
+  "reviewFormUrl": "https://coe-n8n.coe-untrust-eu-de.prod.tddrift.net/form/64945e36-bfa0-496c-95a2-c0a2c0cda2de",
+  "verifiedAt": "2026-11-11T14:26:19.143Z"
+}

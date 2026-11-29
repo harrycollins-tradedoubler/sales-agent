@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {request} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const read=file=>JSON.parse(fs.readFileSync(new URL('./'+file,import.meta.url)));
+const record=read('n8n-workflow.json'),table=read('table.json'),prior=read('live-verification.json');
+const latest=request('executions?workflowId='+record.id+'&limit=1').data[0];assert.equal(latest.status,'success');
+const e=request('executions/'+latest.id+'?includeData=true'),data=e.data.resultData.runData;
+const v=data['Validate revision and recalculate'][0].data.main[0][0].json;
+assert.notEqual(v.session_id,prior.sessionId);assert.match(v.reply,/No campaigns yet/);
+const rows=request('data-tables/'+table.id+'/rows?limit=100').data;
+const current=rows.filter(r=>r.session_id===v.session_id);assert.equal(current.length,1);
+assert.equal(JSON.parse(current[0].state_json).campaigns.length,0);
+const original=rows.find(r=>r.session_id===prior.sessionId);assert.equal(JSON.parse(original.state_json).campaigns.length,3);
+assert.ok(data['Send validated chat reply']);
+const result={executionId:latest.id,status:latest.status,newSessionHasNoCampaigns:true,priorSessionRetainsThreeCampaigns:true,chatResponseSent:true,verifiedAt:new Date().toISOString()};
+fs.writeFileSync(new URL('./live-session-isolation.json',import.meta.url),JSON.stringify(result,null,2));console.log(JSON.stringify(result));

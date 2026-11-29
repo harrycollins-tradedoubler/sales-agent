@@ -1,0 +1,62 @@
+{
+  "executionId": "146350",
+  "status": "success",
+  "sheets": [
+    {
+      "sheet": "Client deductions",
+      "status": "UNCHANGED",
+      "sourceCount": 12,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 12,
+      "rejected": 0,
+      "missingRetained": 0,
+      "issues": [],
+      "sourceEdited": false,
+      "scheduleEnabled": false
+    },
+    {
+      "sheet": "All delivery",
+      "status": "UNCHANGED",
+      "sourceCount": 6232,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 6232,
+      "rejected": 0,
+      "missingRetained": 0,
+      "issues": [],
+      "sourceEdited": false,
+      "scheduleEnabled": false
+    },
+    {
+      "sheet": "UA Fraud",
+      "status": "UNCHANGED",
+      "sourceCount": 126,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 126,
+      "rejected": 0,
+      "missingRetained": 0,
+      "issues": [],
+      "sourceEdited": false,
+      "scheduleEnabled": false
+    },
+    {
+      "sheet": "CTV Fraud",
+      "status": "UNCHANGED",
+      "sourceCount": 110,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 110,
+      "rejected": 0,
+      "missingRetained": 0,
+      "issues": [],
+      "sourceEdited": false,
+      "scheduleEnabled": false
+    }
+  ],
+  "noSourceRangeReads": true,
+  "noStagingWrites": true,
+  "noCheckpointWrites": true,
+  "verifiedAt": "2026-11-03T10:00:22.919Z"
+}

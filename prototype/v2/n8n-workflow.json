@@ -1,0 +1,10 @@
+{
+  "id": "7YIPGbdLHjYTJSBf",
+  "url": "https://coe-n8n.coe-untrust-eu-de.prod.tddrift.net/workflow/7YIPGbdLHjYTJSBf",
+  "projectId": "IqHIsdVXEkPdOvJ4",
+  "name": "Appiness Sales Copilot — AI Review and Data Tables Demo v2",
+  "active": false,
+  "nodeCount": 29,
+  "verifiedAt": "2026-11-03T10:51:31.881Z",
+  "validation": "46 local tests and schema validation passed. 40 real form submissions imported and source payloads verified. 29-node unpublished workflow saved and read back through API; full live form submission not performed."
+}

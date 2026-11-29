@@ -1,0 +1,106 @@
+[
+  {
+    "role": "user",
+    "content": "Create a new campaign for Demo Wolt called Germany acquisition."
+  },
+  {
+    "role": "assistant",
+    "content": "New campaign draft started. Please provide market, budget.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "Germany, budget EUR3500."
+  },
+  {
+    "role": "assistant",
+    "content": "Created CHAT-001 · v1\nDemo Wolt · Germany acquisition · Germany\nBudget: €3,500.00; period: 30 days.\nStatus: PENDING_SUPPLY.\nBudget-only potential: 2000 installs; 300 registrations.\nClient spend: unknown; publisher cost: unknown; gross profit: unknown; margin: unknown.\nSupply is pending. Say “use demo supply” to test fictional capacity and payouts.\nSaved as an unapproved draft.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "Use demo supply for CHAT-001."
+  },
+  {
+    "role": "assistant",
+    "content": "Proposed revision for CHAT-001: v1 → v2\nsupplyStatus: pending → demo_available\n\nCURRENT\nDemo Wolt · Germany acquisition · Germany\nBudget: €3,500.00; period: 30 days.\nStatus: PENDING_SUPPLY.\nBudget-only potential: 2000 installs; 300 registrations.\nClient spend: unknown; publisher cost: unknown; gross profit: unknown; margin: unknown.\nSupply is pending. Say “use demo supply” to test fictional capacity and payouts.\n\nPROPOSED\nDemo Wolt · Germany acquisition · Germany\nBudget: €3,500.00; period: 30 days.\nStatus: DEMO_REVIEW_REQUIRED.\nForecast: 2000 installs; 300 registrations.\nClient spend: €3,500.00; publisher cost: €2,450.00; gross profit: €1,050.00; margin: 30.00%.\n\nReply “confirm” to save this revision, or “cancel”. Current version is unchanged until confirmation.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "confirm"
+  },
+  {
+    "role": "assistant",
+    "content": "Revision saved. CHAT-001 · v2\nDemo Wolt · Germany acquisition · Germany\nBudget: €3,500.00; period: 30 days.\nStatus: DEMO_REVIEW_REQUIRED.\nForecast: 2000 installs; 300 registrations.\nClient spend: €3,500.00; publisher cost: €2,450.00; gross profit: €1,050.00; margin: 30.00%.\nSaved as an unapproved draft.\nThe revised brief requires a fresh human review. Nothing has been sent.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "Increase the budget for CHAT-001 to EUR5250."
+  },
+  {
+    "role": "assistant",
+    "content": "Proposed revision for CHAT-001: v2 → v3\nbudget: 3500 → 5250\n\nCURRENT\nDemo Wolt · Germany acquisition · Germany\nBudget: €3,500.00; period: 30 days.\nStatus: DEMO_REVIEW_REQUIRED.\nForecast: 2000 installs; 300 registrations.\nClient spend: €3,500.00; publisher cost: €2,450.00; gross profit: €1,050.00; margin: 30.00%.\n\nPROPOSED\nDemo Wolt · Germany acquisition · Germany\nBudget: €5,250.00; period: 30 days.\nStatus: DEMO_REVIEW_REQUIRED.\nForecast: 3000 installs; 450 registrations.\nClient spend: €5,250.00; publisher cost: €3,675.00; gross profit: €1,575.00; margin: 30.00%.\n\nReply “confirm” to save this revision, or “cancel”. Current version is unchanged until confirmation.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "Also change the publisher CPI to EUR0.80. Keep the proposed budget increase."
+  },
+  {
+    "role": "assistant",
+    "content": "Proposed revision for CHAT-001: v2 → v3\nbudget: 3500 → 5250\npublisherCpi: 0.7 → 0.8\n\nCURRENT\nDemo Wolt · Germany acquisition · Germany\nBudget: €3,500.00; period: 30 days.\nStatus: DEMO_REVIEW_REQUIRED.\nForecast: 2000 installs; 300 registrations.\nClient spend: €3,500.00; publisher cost: €2,450.00; gross profit: €1,050.00; margin: 30.00%.\n\nPROPOSED\nDemo Wolt · Germany acquisition · Germany\nBudget: €5,250.00; period: 30 days.\nStatus: MARGIN_REVIEW_REQUIRED.\nForecast: 3000 installs; 450 registrations.\nClient spend: €5,250.00; publisher cost: €3,975.00; gross profit: €1,275.00; margin: 24.29%.\n\nReply “confirm” to save this revision, or “cancel”. Current version is unchanged until confirmation.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "confirm"
+  },
+  {
+    "role": "assistant",
+    "content": "Revision saved. CHAT-001 · v3\nDemo Wolt · Germany acquisition · Germany\nBudget: €5,250.00; period: 30 days.\nStatus: MARGIN_REVIEW_REQUIRED.\nForecast: 3000 installs; 450 registrations.\nClient spend: €5,250.00; publisher cost: €3,975.00; gross profit: €1,275.00; margin: 24.29%.\nSaved as an unapproved draft.\nThe revised brief requires a fresh human review. Nothing has been sent.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "Create another campaign for Demo Wolt called France acquisition, GEO France, budget EUR7000."
+  },
+  {
+    "role": "assistant",
+    "content": "Created CHAT-002 · v1\nDemo Wolt · France acquisition · France\nBudget: €7,000.00; period: 30 days.\nStatus: PENDING_SUPPLY.\nBudget-only potential: 4000 installs; 600 registrations.\nClient spend: unknown; publisher cost: unknown; gross profit: unknown; margin: unknown.\nSupply is pending. Say “use demo supply” to test fictional capacity and payouts.\nSaved as an unapproved draft.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "Create a new campaign for Demo Bershka called Spain acquisition, GEO Spain, budget EUR2800."
+  },
+  {
+    "role": "assistant",
+    "content": "Created CHAT-003 · v1\nDemo Bershka · Spain acquisition · Spain\nBudget: €2,800.00; period: 30 days.\nStatus: PENDING_SUPPLY.\nBudget-only potential: 1600 installs; 240 registrations.\nClient spend: unknown; publisher cost: unknown; gross profit: unknown; margin: unknown.\nSupply is pending. Say “use demo supply” to test fictional capacity and payouts.\nSaved as an unapproved draft.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "Change the Demo Wolt budget to EUR5000."
+  },
+  {
+    "role": "assistant",
+    "content": "Which Demo Wolt campaign should have its budget changed: Germany acquisition or France acquisition?\nStart with: “Create a campaign for Demo Wolt called Germany acquisition, GEO Germany, budget EUR3500.”\nDemo assumptions: client CPI €1, registration €5, conversion 15%; fictional publisher CPI €0.70 and registration €3.50; 30 days, Android, no VTA. Supply starts pending.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "For CHAT-001, set demo supply capacity to 1200 installs. Keep budget EUR5250 and publisher CPI EUR0.80."
+  },
+  {
+    "role": "assistant",
+    "content": "Proposed revision for CHAT-001: v3 → v4\nmaxInstalls: 3500 → 1200\n\nCURRENT\nDemo Wolt · Germany acquisition · Germany\nBudget: €5,250.00; period: 30 days.\nStatus: MARGIN_REVIEW_REQUIRED.\nForecast: 3000 installs; 450 registrations.\nClient spend: €5,250.00; publisher cost: €3,975.00; gross profit: €1,275.00; margin: 24.29%.\n\nPROPOSED\nDemo Wolt · Germany acquisition · Germany\nBudget: €5,250.00; period: 30 days.\nStatus: MARGIN_REVIEW_REQUIRED.\nForecast: 1200 installs; 180 registrations.\nClient spend: €2,100.00; publisher cost: €1,590.00; gross profit: €510.00; margin: 24.29%.\nUnspent budget: €3,150.00; demo Supply capacity limits delivery.\n\nReply “confirm” to save this revision, or “cancel”. Current version is unchanged until confirmation.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "cancel"
+  },
+  {
+    "role": "assistant",
+    "content": "Proposed revision or unfinished draft cancelled. Saved campaign versions are unchanged.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  },
+  {
+    "role": "user",
+    "content": "Show revision history for CHAT-001."
+  },
+  {
+    "role": "assistant",
+    "content": "CHAT-001 revision history:\nv1: Fill the unfinished draft's market and budget.\nDemo Wolt · Germany acquisition · Germany\nBudget: €3,500.00; period: 30 days.\nStatus: PENDING_SUPPLY.\nBudget-only potential: 2000 installs; 300 registrations.\nClient spend: unknown; publisher cost: unknown; gross profit: unknown; margin: unknown.\nSupply is pending. Say “use demo supply” to test fictional capacity and payouts.\n\nv2: Propose using demo supply; real publisher availability is not verified.\nDemo Wolt · Germany acquisition · Germany\nBudget: €3,500.00; period: 30 days.\nStatus: DEMO_REVIEW_REQUIRED.\nForecast: 2000 installs; 300 registrations.\nClient spend: €3,500.00; publisher cost: €2,450.00; gross profit: €1,050.00; margin: 30.00%.\n\nv3: Propose publisher CPI of EUR 0.80 while retaining the pending budget increase; confirmation is required to save.\nDemo Wolt · Germany acquisition · Germany\nBudget: €5,250.00; period: 30 days.\nStatus: MARGIN_REVIEW_REQUIRED.\nForecast: 3000 installs; 450 registrations.\nClient spend: €5,250.00; publisher cost: €3,975.00; gross profit: €1,275.00; margin: 24.29%.\n\nDEMO ONLY — fictional commercial assumptions; no real Supply confirmation or approval."
+  }
+]

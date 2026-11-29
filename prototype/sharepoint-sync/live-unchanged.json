@@ -1,0 +1,17 @@
+{
+  "executionId": "146320",
+  "status": "UNCHANGED",
+  "sourceCount": 12,
+  "tableCount": 12,
+  "inserted": 0,
+  "updated": 0,
+  "unchanged": 12,
+  "rejected": 0,
+  "missingRetained": 0,
+  "duplicates": 0,
+  "sourceEdited": false,
+  "rowsDeleted": 0,
+  "active": false,
+  "scheduleEnabled": false,
+  "verifiedAt": "2026-11-03T09:39:15.238Z"
+}

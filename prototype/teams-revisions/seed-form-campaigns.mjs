@@ -1,0 +1,26 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {makeFormCampaigns,mergeFormCampaigns} from './form-campaigns.mjs';
+import {request} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const read=file=>JSON.parse(fs.readFileSync(new URL('./'+file,import.meta.url)));
+const record=read('n8n-workflow.json'),table=read('table.json'),source=read('form-source-snapshot.json'),config=read('config.json');
+assert.equal(request('workflows/'+record.id).active,false,'Pause polling before seeding state');
+const sourceNow=request('data-tables/'+source.tableId+'/rows?limit=100');assert.equal(sourceNow.nextCursor??null,null);
+assert.equal(sourceNow.data.length,40);assert.equal(source.rows.length,40);
+for(const row of source.rows){const actual=sourceNow.data.find(r=>r.lead_id===row.lead_id);assert.equal(actual?.source_fingerprint,row.source_fingerprint,'Source changed; refresh snapshot before seeding');}
+const rows=request('data-tables/'+table.id+'/rows?limit=100');assert.equal(rows.nextCursor??null,null);
+const sessionId='teams:'+config.chatId,matching=rows.data.filter(r=>r.session_id===sessionId);assert.equal(matching.length,1);
+const before=matching[0],backup=new URL('./before-form-campaigns-state.json',import.meta.url);
+if(!fs.existsSync(backup))fs.writeFileSync(backup,JSON.stringify(before,null,2));
+const now=new Date().toISOString(),campaigns=makeFormCampaigns(sourceNow.data,source.tableId,now);
+const beforeState=JSON.parse(before.state_json),state=mergeFormCampaigns(beforeState,campaigns);
+assert.equal(state.campaigns.filter(c=>c.source?.kind==='client_form_import').length,40);
+const changed=JSON.stringify(state)!==before.state_json;
+if(changed)request('data-tables/'+table.id+'/rows/upsert',{method:'POST',body:{filter:{type:'and',filters:[{columnName:'session_id',condition:'eq',value:sessionId}]},data:{session_id:sessionId,state_json:JSON.stringify(state),transcript_json:before.transcript_json,updated_at:now,last_execution:before.last_execution},returnData:true}});
+const after=request('data-tables/'+table.id+'/rows?limit=100').data.filter(r=>r.session_id===sessionId);assert.equal(after.length,1);
+assert.deepEqual(JSON.parse(after[0].state_json),state);assert.equal(after[0].transcript_json,before.transcript_json);
+for(const c of beforeState.campaigns)assert.deepEqual(state.campaigns.find(n=>n.id===c.id),c,'Existing demo campaign changed');
+const catalog=state.campaigns.filter(c=>c.source?.kind==='client_form_import').map(c=>({id:c.id,advertiser:c.revisions[0].brief.advertiser,sourceSubmissionId:c.source.submissionId,sourceLeadId:c.source.leadId,sourceFingerprint:c.source.fingerprint,status:c.revisions.at(-1).figures.status}));
+fs.writeFileSync(new URL('./campaign-catalog.json',import.meta.url),JSON.stringify(catalog,null,2));
+const result={formCampaignCount:catalog.length,existingCampaignCount:beforeState.campaigns.length,totalCampaignCount:state.campaigns.length,changed,sourceModified:false,existingCampaignsPreserved:true,transcriptPreserved:true,verifiedAt:now};
+fs.writeFileSync(new URL('./form-seed-result.json',import.meta.url),JSON.stringify(result,null,2));console.log(JSON.stringify(result));

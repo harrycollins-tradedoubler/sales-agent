@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {request,host} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const record=JSON.parse(fs.readFileSync(new URL('./n8n-workflow.json',import.meta.url)));
+const tables=JSON.parse(fs.readFileSync(new URL('./tables.json',import.meta.url)));
+assert.equal(new URL(host).origin,'https://coe-n8n.coe-untrust-eu-de.prod.tddrift.net');
+const file=new URL('./before-user-market-caps.json',import.meta.url);
+assert.ok(!fs.existsSync(file),'Backup already exists; review rather than overwrite');
+const workflow=request('workflows/'+record.id);assert.equal(workflow.active,false);assert.equal(workflow.name,record.name);
+const resources=request('data-tables/'+tables.resources.id+'/rows?limit=100');assert.equal(resources.nextCursor??null,null);
+fs.writeFileSync(file,JSON.stringify(workflow,null,2)+'\n');
+fs.writeFileSync(new URL('./resources-before-user-market-caps.json',import.meta.url),JSON.stringify(resources,null,2)+'\n');
+console.log(JSON.stringify({workflowId:workflow.id,versionId:workflow.versionId,active:workflow.active,nodeCount:workflow.nodes.length,resources:resources.data.length,capVersions:resources.data.filter(r=>r.resource_id==='R2').map(r=>({id:r.id,status:r.status,version:r.resource_version}))}));

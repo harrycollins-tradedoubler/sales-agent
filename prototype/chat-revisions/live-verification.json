@@ -1,0 +1,45 @@
+{
+  "workflowId": "w5gxuubmKHMZrc1o",
+  "sessionId": "32f8272c59ff42b1ba03f6e11c288ce3",
+  "successfulChatTurns": 13,
+  "campaigns": [
+    {
+      "id": "CHAT-001",
+      "advertiser": "Demo Wolt",
+      "campaign": "Germany acquisition",
+      "versions": 3,
+      "budget": 5250
+    },
+    {
+      "id": "CHAT-002",
+      "advertiser": "Demo Wolt",
+      "campaign": "France acquisition",
+      "versions": 1,
+      "budget": 7000
+    },
+    {
+      "id": "CHAT-003",
+      "advertiser": "Demo Bershka",
+      "campaign": "Spain acquisition",
+      "versions": 1,
+      "budget": 2800
+    }
+  ],
+  "checks": [
+    "missing input follow-up",
+    "pending Supply has unknown margin",
+    "confirmation before commit",
+    "accumulated budget/payout changes",
+    "margin review flag",
+    "multiple campaigns and advertisers",
+    "ambiguous advertiser clarification",
+    "capacity recalculation",
+    "cancellation preserves version",
+    "history retained",
+    "Data Table persistence",
+    "private inactive workflow"
+  ],
+  "sourceWorkbooksEdited": false,
+  "messagesSentExternally": false,
+  "verifiedAt": "2026-11-03T15:17:06.406Z"
+}

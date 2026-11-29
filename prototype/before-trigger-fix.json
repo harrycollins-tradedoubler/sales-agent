@@ -1,0 +1,190 @@
+{
+  "updatedAt": "2026-10-29T09:44:19.777Z",
+  "createdAt": "2026-10-29T09:43:14.045Z",
+  "id": "3NaluBNAucLwH7h2",
+  "name": "Appiness Sales Copilot — CPI + Registration Demo v1",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2baf220f-6054-4933-913a-168b06a11c85",
+      "name": "Sales submits demo brief",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -224,
+        16
+      ],
+      "webhookId": "1e8aa0ca-c6e5-4c0f-bc85-f843c89d844f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Demo fixtures only. Replace this node with approved data-table lookups after the meeting.\nconst assumptions = {\n  \"id\": \"DEMO-RATE-001\",\n  \"market\": \"Germany\",\n  \"platform\": \"Android\",\n  \"currency\": \"EUR\",\n  \"model\": \"CPI + registration\",\n  \"vta\": \"No\",\n  \"durationDays\": 30,\n  \"clientCpi\": 1,\n  \"clientCpr\": 5,\n  \"registrationRate\": 0.15,\n  \"minimumMargin\": 0.25,\n  \"source\": \"Illustrative TCB arithmetic; not approved DemoShop pricing or performance evidence\",\n  \"supply\": {\n    \"publisher\": \"Demo Publisher A (fictional)\",\n    \"status\": \"demo_available\",\n    \"market\": \"Germany\",\n    \"platform\": \"Android\",\n    \"currency\": \"EUR\",\n    \"model\": \"CPI + registration\",\n    \"vta\": \"No\",\n    \"durationDays\": 30,\n    \"cpi\": 0.7,\n    \"cpr\": 3.5,\n    \"maxInstalls\": 3500,\n    \"maxRegistrations\": 600,\n    \"source\": \"Fictional payout and capacity for prototype only\"\n  }\n};\nreturn $input.all().map(item => {\n  const form = item.json;\n  const brief = { advertiser: form['Advertiser / app'], market: form.Market, platform: form.Platform,\n    currency: form.Currency, budget: form['Test budget'], durationDays: form['Campaign duration (days)'],\n    model: form['Commercial model'], tracking: form['Tracking readiness'], vta: form['VTA permitted'], scenario: form['Demo scenario'] };\n  const config = JSON.parse(JSON.stringify(assumptions));\n  if (brief.scenario === 'Supply pending') config.supply = null;\n  else if (brief.scenario === 'Limited capacity') config.supply.maxInstalls = 1200;\n  else if (brief.scenario === 'Low margin') config.supply.cpi = 2;\n  else if (brief.scenario === 'Mismatched Supply') config.supply.vta = 'Yes';\n  return { json: { brief, config } };\n});"
+      },
+      "id": "f532ec59-526c-4117-be9f-685bbd6daa0c",
+      "name": "Load demo pricing and Supply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function forecast(brief, config) {\n  const base = { approved: false, demonstrationOnly: true, brief, assumptions: config };\n  const questions = [];\n  for (const field of ['advertiser', 'market', 'platform', 'currency', 'model', 'tracking', 'vta']) {\n    if (!String(brief[field] ?? '').trim()) questions.push(`Provide ${field}.`);\n  }\n  if (brief.budget === null || brief.budget === '' || !Number.isFinite(Number(brief.budget)) || Number(brief.budget) <= 0) questions.push('Provide a positive budget.');\n  if (!Number.isInteger(Number(brief.durationDays)) || Number(brief.durationDays) <= 0) questions.push('Provide a positive whole campaign duration in days.');\n  if (brief.tracking !== 'Ready') questions.push('Confirm tracking readiness before forecasting.');\n  if (questions.length) return { ...base, status: 'NEEDS_INFORMATION', questions };\n  const scope = ['market', 'platform', 'currency', 'model', 'vta', 'durationDays'];\n  if (scope.some(key => String(brief[key]) !== String(config[key]))) {\n    return { ...base, status: 'PRICING_REVIEW_REQUIRED', questions: ['No matching demo pricing rule. Review market, platform, currency, model, attribution and period.'] };\n  }\n  if (![config.clientCpi, config.clientCpr].every(value => Number.isFinite(value) && value >= 0) ||\n      !Number.isFinite(config.registrationRate) || config.registrationRate < 0 || config.registrationRate > 1 ||\n      config.clientCpi + config.registrationRate * config.clientCpr <= 0 ||\n      !Number.isFinite(config.minimumMargin) || config.minimumMargin < 0 || config.minimumMargin > 1) {\n    return { ...base, status: 'PRICING_REVIEW_REQUIRED', questions: ['Correct invalid pricing or conversion assumptions.'] };\n  }\n  const affordableInstalls = Math.floor(brief.budget / (config.clientCpi + config.registrationRate * config.clientCpr));\n  const supply = config.supply;\n  const supplyMatches = supply && supply.status === 'demo_available' &&\n    scope.every(key => String(brief[key]) === String(supply[key])) &&\n    [supply.cpi, supply.cpr, supply.maxInstalls, supply.maxRegistrations].every(value => Number.isFinite(value) && value >= 0);\n  if (!supplyMatches) return {\n    ...base, status: 'PENDING_SUPPLY', affordableInstalls,\n    affordableRegistrations: Math.floor(affordableInstalls * config.registrationRate),\n    publisherCost: null, grossProfit: null, grossMargin: null,\n    supplyRequest: { ...brief, requestedInstalls: affordableInstalls, requestedRegistrations: Math.floor(affordableInstalls * config.registrationRate),\n      questions: ['Confirm publisher availability, payable-event conditions, payouts, capacity, reporting period and validity.'] },\n  };\n  const eventCapacity = config.registrationRate > 0 ? Math.floor(supply.maxRegistrations / config.registrationRate) : Infinity;\n  const installs = Math.max(0, Math.min(affordableInstalls, Math.floor(supply.maxInstalls), eventCapacity));\n  const registrations = Math.floor(installs * config.registrationRate);\n  const money = value => Math.round((value + Number.EPSILON) * 100) / 100;\n  const clientSpending = money(installs * config.clientCpi + registrations * config.clientCpr);\n  const publisherCost = money(installs * supply.cpi + registrations * supply.cpr);\n  const grossProfit = money(clientSpending - publisherCost);\n  const grossMargin = clientSpending > 0 ? grossProfit / clientSpending : null;\n  const status = installs === 0 ? 'NO_CAPACITY' : grossMargin < config.minimumMargin ? 'MARGIN_REVIEW_REQUIRED' : 'DEMO_REVIEW_REQUIRED';\n  return { ...base, status, affordableInstalls, installs, registrations,\n    clientSpending, publisherCost, grossProfit, grossMargin,\n    unspentBudget: money(Number(brief.budget) - clientSpending), capacityLimited: installs < affordableInstalls };\n}\nreturn $input.all().map(item => ({ json: forecast(item.json.brief, item.json.config) }));"
+      },
+      "id": "cf651e26-ea2b-4a45-8722-4fd639d47443",
+      "name": "Validate and calculate forecast",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function renderResult(result) {\n  const escape = value => String(value ?? '').replace(/[&<>\"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[character]);\n  const money = value => value === null || value === undefined ? 'Awaiting Supply' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(value);\n  const labels = {\n    NEEDS_INFORMATION: 'More information needed', PRICING_REVIEW_REQUIRED: 'Pricing review required',\n    PENDING_SUPPLY: 'Provisional estimate — pending Supply', NO_CAPACITY: 'No publisher capacity in this scenario',\n    MARGIN_REVIEW_REQUIRED: 'Commercial review required', DEMO_REVIEW_REQUIRED: 'Demo forecast — human review required',\n  };\n  const row = (label, value) => `<tr><td style=\"padding:10px;border-bottom:1px solid #ddd\">${escape(label)}</td><td style=\"padding:10px;border-bottom:1px solid #ddd;text-align:right\">${escape(value)}</td></tr>`;\n  const questions = result.questions || result.supplyRequest?.questions || [];\n  const hasForecast = result.installs !== undefined;\n  const summary = hasForecast ? [\n    row('Estimated installs', result.installs), row('Estimated completed registrations', result.registrations),\n    row('Estimated client spending', money(result.clientSpending)), row('Estimated publisher payments', money(result.publisherCost)),\n    row('Gross profit before other costs', money(result.grossProfit)),\n    row('Gross margin before other costs', result.grossMargin === null ? 'Not available' : `${(result.grossMargin * 100).toFixed(1)}%`),\n    row('Unspent budget', money(result.unspentBudget)),\n  ].join('') : result.affordableInstalls !== undefined ? [\n    row('Budget-based installs, delivery unconfirmed', result.affordableInstalls),\n    row('Registrations at assumed conversion rate', result.affordableRegistrations),\n    row('Publisher cost and margin', 'Unknown until Supply confirms'),\n  ].join('') : '';\n  return `<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Appiness demo forecast</title></head><body style=\"margin:0;background:#f3f5f7;color:#17212b;font:16px/1.6 system-ui,sans-serif\"><main style=\"max-width:760px;margin:40px auto;padding:32px;background:white;border-radius:12px\"><p style=\"color:#8a4300;font-weight:bold\">APPINESS · FICTIONAL DEMONSTRATION</p><h1>${escape(labels[result.status] || result.status)}</h1><p>${escape(result.brief.advertiser)} · ${escape(result.brief.market)} · ${escape(result.brief.platform)} · ${escape(result.brief.durationDays)} days</p><p>Requested budget: ${escape(result.brief.budget)} ${escape(result.brief.currency)}. Model: CPI + completed registration. Both events are billable.</p><table style=\"width:100%;border-collapse:collapse\">${summary}</table>${result.capacityLimited ? '<p><strong>Publisher capacity limits delivery. The remaining budget is not forecast to be spent.</strong></p>' : ''}${questions.length ? `<h2>Next action</h2><ul>${questions.map(question => `<li>${escape(question)}</li>`).join('')}</ul>` : ''}<h2>Demonstration assumptions</h2><p>Client CPI €${escape(result.assumptions.clientCpi)}; client registration price €${escape(result.assumptions.clientCpr)}; install-to-registration rate ${escape(result.assumptions.registrationRate * 100)}%.</p><p>Supply fixture: ${escape(result.assumptions.supply?.source || 'No Supply record')}. Payouts and capacity are fictional, with identical client/publisher event definitions assumed for this example.</p><p>Pricing and conversion: ${escape(result.assumptions.source)}.</p><p>Arithmetic: installs × CPI + registrations × registration price. Registrations are rounded down. Forecast capacity applies only to the same market, platform, attribution and 30-day period.</p><hr><p><strong>No proposal is approved or sent by this prototype.</strong> Human approval, real pricing, current Supply confirmation, tracking verification and other costs must be established before commercial use. Demo gross-margin review threshold: ${escape(result.assumptions.minimumMargin * 100)}%, not an approved Appiness policy.</p></main></body></html>`;\n}\nreturn $input.all().map(item => ({ json: { ...item.json, html: renderResult(item.json) } }));"
+      },
+      "id": "e4044f79-d67e-441e-87d6-ac0ea7c17451",
+      "name": "Prepare review summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $json.html }}"
+      },
+      "id": "1313a989-f6e0-422f-9930-10ec47fbfa2f",
+      "name": "Display demo result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        304
+      ],
+      "webhookId": "c6831b80-4136-405d-a689-b7817a6d3d2f"
+    },
+    {
+      "parameters": {
+        "content": "## Appiness Sales Copilot — Amsterdam prototype\nFictional DemoShop · Germany · Android · EUR · 30 days · no VTA · CPI + registration.\n\n**Test:** Execute the form trigger, submit its Test URL, then inspect the result. Try Supply available, Supply pending, Limited capacity, Low margin and Mismatched Supply.\n\n**Expected base:** 3,000 installs + 450 registrations; €5,250 client spend; €3,675 publisher cost; €1,575 gross profit; 30% gross margin before other costs.\n\n**Meeting decisions:** approved pricing, commercial model selection, conversion evidence, Supply validity, event validation, margin policy and approval owner. Replace demo fixtures with approved Data Tables after these decisions. This workflow does not contact publishers, send offers, use AI, or persist campaign records.",
+        "height": 280,
+        "width": 1400,
+        "color": 5
+      },
+      "id": "e0cef152-ff4c-4f88-929c-268be24624c0",
+      "name": "Prototype scope and next steps",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        304
+      ],
+      "id": "69263bee-83cb-4c0e-9979-b1fa1abc1854",
+      "name": "When clicking ‘Execute workflow’"
+    }
+  ],
+  "connections": {
+    "Sales submits demo brief": {
+      "main": [
+        []
+      ]
+    },
+    "Load demo pricing and Supply": {
+      "main": [
+        [
+          {
+            "node": "Validate and calculate forecast",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and calculate forecast": {
+      "main": [
+        [
+          {
+            "node": "Prepare review summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare review summary": {
+      "main": [
+        [
+          {
+            "node": "Display demo result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Load demo pricing and Supply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London",
+    "saveManualExecutions": true,
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "bce75874-352e-493f-81a3-8297b0694cf7",
+  "activeVersionId": null,
+  "versionCounter": 5,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-10-29T09:43:14.047Z",
+      "createdAt": "2026-10-29T09:43:14.047Z",
+      "role": "workflow:owner",
+      "workflowId": "3NaluBNAucLwH7h2",
+      "projectId": "IqHIsdVXEkPdOvJ4",
+      "project": {
+        "updatedAt": "2025-12-08T11:01:04.010Z",
+        "createdAt": "2025-12-08T10:53:25.143Z",
+        "id": "IqHIsdVXEkPdOvJ4",
+        "name": "Harry Collins <harry.collins@tradedoubler.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "e6892419-3e4b-495f-b77a-39cdb99070d6"
+      }
+    }
+  ],
+  "tags": [],
+  "activeVersion": null
+}

@@ -1,0 +1,800 @@
+[
+  {
+    "sheet": "All delivery",
+    "headerRow": 0,
+    "columns": [
+      {
+        "name": "date",
+        "type": "string",
+        "label": "Date",
+        "index": 0
+      },
+      {
+        "name": "country",
+        "type": "string",
+        "label": "Country",
+        "index": 1
+      },
+      {
+        "name": "agency_pmd_af_prt",
+        "type": "string",
+        "label": "Agency/PMD (af_prt)",
+        "index": 2
+      },
+      {
+        "name": "media_source_pid",
+        "type": "string",
+        "label": "Media Source (pid)",
+        "index": 3
+      },
+      {
+        "name": "campaign_c",
+        "type": "string",
+        "label": "Campaign (c)",
+        "index": 4
+      },
+      {
+        "name": "impressions",
+        "type": "string",
+        "label": "Impressions",
+        "index": 5
+      },
+      {
+        "name": "clicks",
+        "type": "string",
+        "label": "Clicks",
+        "index": 6
+      },
+      {
+        "name": "ctr",
+        "type": "string",
+        "label": "CTR",
+        "index": 7
+      },
+      {
+        "name": "installs",
+        "type": "number",
+        "label": "Installs",
+        "index": 8
+      },
+      {
+        "name": "conversion_rate",
+        "type": "string",
+        "label": "Conversion Rate",
+        "index": 9
+      },
+      {
+        "name": "sessions",
+        "type": "number",
+        "label": "Sessions",
+        "index": 10
+      },
+      {
+        "name": "loyal_users",
+        "type": "number",
+        "label": "Loyal Users",
+        "index": 11
+      },
+      {
+        "name": "purchase_ftu_unique_users",
+        "type": "number",
+        "label": "purchase_ftu (Unique users)",
+        "index": 12
+      },
+      {
+        "name": "geo_check",
+        "type": "string",
+        "label": "GEO check",
+        "index": 13
+      },
+      {
+        "name": "campaign_name_check",
+        "type": "string",
+        "label": "Campaign name check",
+        "index": 14
+      },
+      {
+        "name": "bilable",
+        "type": "boolean",
+        "label": "Bilable?",
+        "index": 15
+      }
+    ],
+    "sourceUrl": "https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6",
+    "headerRows": [
+      [
+        "Date",
+        "Country",
+        "Agency/PMD (af_prt)",
+        "Media Source (pid)",
+        "Campaign (c)",
+        "Impressions",
+        "Clicks",
+        "CTR",
+        "Installs",
+        "Conversion Rate",
+        "Sessions",
+        "Loyal Users",
+        "purchase_ftu (Unique users)",
+        "GEO check",
+        "Campaign name check",
+        "Bilable?"
+      ]
+    ],
+    "table": {
+      "id": "toc18ZVeryBWANYp",
+      "name": "appiness_sync_all_delivery",
+      "projectId": "IqHIsdVXEkPdOvJ4",
+      "columns": [
+        {
+          "name": "date",
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "type": "string"
+        },
+        {
+          "name": "agency_pmd_af_prt",
+          "type": "string"
+        },
+        {
+          "name": "media_source_pid",
+          "type": "string"
+        },
+        {
+          "name": "campaign_c",
+          "type": "string"
+        },
+        {
+          "name": "impressions",
+          "type": "string"
+        },
+        {
+          "name": "clicks",
+          "type": "string"
+        },
+        {
+          "name": "ctr",
+          "type": "string"
+        },
+        {
+          "name": "installs",
+          "type": "number"
+        },
+        {
+          "name": "conversion_rate",
+          "type": "string"
+        },
+        {
+          "name": "sessions",
+          "type": "number"
+        },
+        {
+          "name": "loyal_users",
+          "type": "number"
+        },
+        {
+          "name": "purchase_ftu_unique_users",
+          "type": "number"
+        },
+        {
+          "name": "geo_check",
+          "type": "string"
+        },
+        {
+          "name": "campaign_name_check",
+          "type": "string"
+        },
+        {
+          "name": "bilable",
+          "type": "boolean"
+        },
+        {
+          "name": "record_key",
+          "type": "string"
+        },
+        {
+          "name": "source_key",
+          "type": "string"
+        },
+        {
+          "name": "source_file",
+          "type": "string"
+        },
+        {
+          "name": "source_sheet",
+          "type": "string"
+        },
+        {
+          "name": "source_url",
+          "type": "string"
+        },
+        {
+          "name": "source_etag",
+          "type": "string"
+        },
+        {
+          "name": "source_modified_at",
+          "type": "string"
+        },
+        {
+          "name": "data_json",
+          "type": "string"
+        },
+        {
+          "name": "row_fingerprint",
+          "type": "string"
+        },
+        {
+          "name": "sync_run_id",
+          "type": "string"
+        },
+        {
+          "name": "last_synced_at",
+          "type": "string"
+        },
+        {
+          "name": "source_row",
+          "type": "number"
+        }
+      ]
+    }
+  },
+  {
+    "sheet": "UA Fraud",
+    "headerRow": 1,
+    "columns": [
+      {
+        "name": "partner",
+        "type": "string",
+        "label": "partner",
+        "index": 0
+      },
+      {
+        "name": "media_source",
+        "type": "string",
+        "label": "Media source",
+        "index": 1
+      },
+      {
+        "name": "country",
+        "type": "string",
+        "label": "Country",
+        "index": 2
+      },
+      {
+        "name": "total_fraudulent_iae",
+        "type": "number",
+        "label": "Total fraudulent IAE",
+        "index": 3
+      },
+      {
+        "name": "fraud_trend",
+        "type": "string",
+        "label": "Fraud trend",
+        "index": 4
+      },
+      {
+        "name": "fraudulent_events",
+        "type": "number",
+        "label": "Fraudulent events %",
+        "index": 5
+      },
+      {
+        "name": "fake_iae",
+        "type": "number",
+        "label": "Fake IAE",
+        "index": 6
+      },
+      {
+        "name": "fake_installs",
+        "type": "number",
+        "label": "Fake installs",
+        "index": 7
+      },
+      {
+        "name": "post_attribution_fake_installs",
+        "type": "number",
+        "label": "Post-attribution fake installs",
+        "index": 8
+      },
+      {
+        "name": "corrected_to_organic",
+        "type": "number",
+        "label": "Corrected to organic",
+        "index": 9
+      },
+      {
+        "name": "corrected_to_non_organic_source",
+        "type": "number",
+        "label": "Corrected to non-organic source",
+        "index": 10
+      },
+      {
+        "name": "fake_installs_2",
+        "type": "number",
+        "label": "Fake installs",
+        "index": 11
+      },
+      {
+        "name": "hijacked_installs",
+        "type": "number",
+        "label": "Hijacked installs",
+        "index": 12
+      },
+      {
+        "name": "blocked_installs",
+        "type": "number",
+        "label": "Blocked installs",
+        "index": 13
+      },
+      {
+        "name": "blocked_iae",
+        "type": "number",
+        "label": "Blocked IAE",
+        "index": 14
+      },
+      {
+        "name": "corrected_to_organic_2",
+        "type": "number",
+        "label": "Corrected to organic",
+        "index": 15
+      },
+      {
+        "name": "corrected_to_non_organic_source_2",
+        "type": "number",
+        "label": "Corrected to non-organic source",
+        "index": 16
+      },
+      {
+        "name": "corrected_to_non_organic_source_3",
+        "type": "number",
+        "label": "Corrected to non-organic source",
+        "index": 17
+      }
+    ],
+    "sourceUrl": "https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6",
+    "headerRows": [
+      [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Fake IAE real-time blocks\n        ",
+        "",
+        "",
+        "Saved from hijacking in real-time\n        ",
+        "",
+        "Post-attribution IAE fraud",
+        "",
+        "Validation rules IAE blocks\n        ",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "partner",
+        "Media source",
+        "Country",
+        "Total fraudulent IAE\n        ",
+        "Fraud trend\n        ",
+        "Fraudulent events %",
+        "Fake IAE",
+        "Fake installs",
+        "Post-attribution fake installs",
+        "Corrected to organic",
+        "Corrected to non-organic source",
+        "Fake installs\n        ",
+        "Hijacked installs\n        ",
+        "Blocked installs",
+        "Blocked IAE",
+        "Corrected to organic",
+        "Corrected to non-organic source",
+        "Corrected to non-organic source"
+      ]
+    ],
+    "table": {
+      "id": "rODtyKirUa2ucHxp",
+      "name": "appiness_sync_ua_fraud",
+      "projectId": "IqHIsdVXEkPdOvJ4",
+      "columns": [
+        {
+          "name": "partner",
+          "type": "string"
+        },
+        {
+          "name": "media_source",
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "type": "string"
+        },
+        {
+          "name": "total_fraudulent_iae",
+          "type": "number"
+        },
+        {
+          "name": "fraud_trend",
+          "type": "string"
+        },
+        {
+          "name": "fraudulent_events",
+          "type": "number"
+        },
+        {
+          "name": "fake_iae",
+          "type": "number"
+        },
+        {
+          "name": "fake_installs",
+          "type": "number"
+        },
+        {
+          "name": "post_attribution_fake_installs",
+          "type": "number"
+        },
+        {
+          "name": "corrected_to_organic",
+          "type": "number"
+        },
+        {
+          "name": "corrected_to_non_organic_source",
+          "type": "number"
+        },
+        {
+          "name": "fake_installs_2",
+          "type": "number"
+        },
+        {
+          "name": "hijacked_installs",
+          "type": "number"
+        },
+        {
+          "name": "blocked_installs",
+          "type": "number"
+        },
+        {
+          "name": "blocked_iae",
+          "type": "number"
+        },
+        {
+          "name": "corrected_to_organic_2",
+          "type": "number"
+        },
+        {
+          "name": "corrected_to_non_organic_source_2",
+          "type": "number"
+        },
+        {
+          "name": "corrected_to_non_organic_source_3",
+          "type": "number"
+        },
+        {
+          "name": "record_key",
+          "type": "string"
+        },
+        {
+          "name": "source_key",
+          "type": "string"
+        },
+        {
+          "name": "source_file",
+          "type": "string"
+        },
+        {
+          "name": "source_sheet",
+          "type": "string"
+        },
+        {
+          "name": "source_url",
+          "type": "string"
+        },
+        {
+          "name": "source_etag",
+          "type": "string"
+        },
+        {
+          "name": "source_modified_at",
+          "type": "string"
+        },
+        {
+          "name": "data_json",
+          "type": "string"
+        },
+        {
+          "name": "row_fingerprint",
+          "type": "string"
+        },
+        {
+          "name": "sync_run_id",
+          "type": "string"
+        },
+        {
+          "name": "last_synced_at",
+          "type": "string"
+        },
+        {
+          "name": "source_row",
+          "type": "number"
+        }
+      ]
+    }
+  },
+  {
+    "sheet": "CTV Fraud",
+    "headerRow": 1,
+    "columns": [
+      {
+        "name": "partner",
+        "type": "string",
+        "label": "Partner",
+        "index": 0
+      },
+      {
+        "name": "media_source",
+        "type": "string",
+        "label": "Media source",
+        "index": 1
+      },
+      {
+        "name": "campaign",
+        "type": "string",
+        "label": "Campaign",
+        "index": 2
+      },
+      {
+        "name": "total_fraudulent_iae",
+        "type": "number",
+        "label": "Total fraudulent IAE",
+        "index": 3
+      },
+      {
+        "name": "fraud_trend",
+        "type": "string",
+        "label": "Fraud trend",
+        "index": 4
+      },
+      {
+        "name": "fraudulent_events",
+        "type": "number",
+        "label": "Fraudulent events %",
+        "index": 5
+      },
+      {
+        "name": "fake_iae",
+        "type": "number",
+        "label": "Fake IAE",
+        "index": 6
+      },
+      {
+        "name": "fake_installs",
+        "type": "number",
+        "label": "Fake installs",
+        "index": 7
+      },
+      {
+        "name": "post_attribution_fake_installs",
+        "type": "number",
+        "label": "Post-attribution fake installs",
+        "index": 8
+      },
+      {
+        "name": "corrected_to_organic",
+        "type": "number",
+        "label": "Corrected to organic",
+        "index": 9
+      },
+      {
+        "name": "corrected_to_non_organic_source",
+        "type": "number",
+        "label": "Corrected to non-organic source",
+        "index": 10
+      },
+      {
+        "name": "fake_installs_2",
+        "type": "number",
+        "label": "Fake installs",
+        "index": 11
+      },
+      {
+        "name": "hijacked_installs",
+        "type": "number",
+        "label": "Hijacked installs",
+        "index": 12
+      },
+      {
+        "name": "blocked_installs",
+        "type": "number",
+        "label": "Blocked installs",
+        "index": 13
+      },
+      {
+        "name": "blocked_iae",
+        "type": "number",
+        "label": "Blocked IAE",
+        "index": 14
+      },
+      {
+        "name": "corrected_to_organic_2",
+        "type": "number",
+        "label": "Corrected to organic",
+        "index": 15
+      },
+      {
+        "name": "corrected_to_non_organic_source_2",
+        "type": "number",
+        "label": "Corrected to non-organic source",
+        "index": 16
+      }
+    ],
+    "sourceUrl": "https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6",
+    "headerRows": [
+      [
+        "",
+        "Media source",
+        "Campaign",
+        "",
+        "",
+        "",
+        "Fake IAE real-time blocks\n        ",
+        "",
+        "",
+        "Saved from hijacking in real-time\n        ",
+        "",
+        "Post-attribution IAE fraud",
+        "",
+        "Validation rules IAE blocks\n        ",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Partner",
+        "Media source",
+        "Campaign",
+        "Total fraudulent IAE\n        ",
+        "Fraud trend\n        ",
+        "Fraudulent events %",
+        "Fake IAE",
+        "Fake installs",
+        "Post-attribution fake installs",
+        "Corrected to organic",
+        "Corrected to non-organic source",
+        "Fake installs\n        ",
+        "Hijacked installs\n        ",
+        "Blocked installs",
+        "Blocked IAE",
+        "Corrected to organic",
+        "Corrected to non-organic source"
+      ]
+    ],
+    "table": {
+      "id": "mNcXyqAWPZ85mfQS",
+      "name": "appiness_sync_ctv_fraud",
+      "projectId": "IqHIsdVXEkPdOvJ4",
+      "columns": [
+        {
+          "name": "partner",
+          "type": "string"
+        },
+        {
+          "name": "media_source",
+          "type": "string"
+        },
+        {
+          "name": "campaign",
+          "type": "string"
+        },
+        {
+          "name": "total_fraudulent_iae",
+          "type": "number"
+        },
+        {
+          "name": "fraud_trend",
+          "type": "string"
+        },
+        {
+          "name": "fraudulent_events",
+          "type": "number"
+        },
+        {
+          "name": "fake_iae",
+          "type": "number"
+        },
+        {
+          "name": "fake_installs",
+          "type": "number"
+        },
+        {
+          "name": "post_attribution_fake_installs",
+          "type": "number"
+        },
+        {
+          "name": "corrected_to_organic",
+          "type": "number"
+        },
+        {
+          "name": "corrected_to_non_organic_source",
+          "type": "number"
+        },
+        {
+          "name": "fake_installs_2",
+          "type": "number"
+        },
+        {
+          "name": "hijacked_installs",
+          "type": "number"
+        },
+        {
+          "name": "blocked_installs",
+          "type": "number"
+        },
+        {
+          "name": "blocked_iae",
+          "type": "number"
+        },
+        {
+          "name": "corrected_to_organic_2",
+          "type": "number"
+        },
+        {
+          "name": "corrected_to_non_organic_source_2",
+          "type": "number"
+        },
+        {
+          "name": "record_key",
+          "type": "string"
+        },
+        {
+          "name": "source_key",
+          "type": "string"
+        },
+        {
+          "name": "source_file",
+          "type": "string"
+        },
+        {
+          "name": "source_sheet",
+          "type": "string"
+        },
+        {
+          "name": "source_url",
+          "type": "string"
+        },
+        {
+          "name": "source_etag",
+          "type": "string"
+        },
+        {
+          "name": "source_modified_at",
+          "type": "string"
+        },
+        {
+          "name": "data_json",
+          "type": "string"
+        },
+        {
+          "name": "row_fingerprint",
+          "type": "string"
+        },
+        {
+          "name": "sync_run_id",
+          "type": "string"
+        },
+        {
+          "name": "last_synced_at",
+          "type": "string"
+        },
+        {
+          "name": "source_row",
+          "type": "number"
+        }
+      ]
+    }
+  }
+]

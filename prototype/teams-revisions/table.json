@@ -1,0 +1,27 @@
+{
+  "id": "cOhN82UOWelyHsHV",
+  "name": "appiness_teams_revision_demo_sessions",
+  "projectId": "IqHIsdVXEkPdOvJ4",
+  "columns": [
+    {
+      "name": "session_id",
+      "type": "string"
+    },
+    {
+      "name": "state_json",
+      "type": "string"
+    },
+    {
+      "name": "transcript_json",
+      "type": "string"
+    },
+    {
+      "name": "updated_at",
+      "type": "string"
+    },
+    {
+      "name": "last_execution",
+      "type": "string"
+    }
+  ]
+}

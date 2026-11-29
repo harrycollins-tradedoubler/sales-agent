@@ -1,0 +1,27 @@
+{
+  "executionId": "139936",
+  "campaignId": "APP-DEMO-139936",
+  "status": "NEEDS_INFORMATION",
+  "draftStatus": "AI_DRAFT_FOR_REVIEW",
+  "aiReview": {
+    "summary": "DemoShop (fictional) proposes a 30-day Android campaign in Germany with a EUR 5,250 budget. The structured model is CPI + registration, tracking is Ready, VTA is No, and the scenario states supply is available.",
+    "questions": [
+      "Should VTA be disabled as specified in the structured field, or required as stated in the notes?",
+      "Should payment be based on installs and registrations as specified in the structured model, or purchases only as stated in the notes?"
+    ],
+    "conflicts": [
+      "The structured VTA field is No, but the notes state that VTA is required.",
+      "The structured model is CPI + registration, but the notes state that the advertiser pays only for purchases, not installs or registrations."
+    ]
+  },
+  "aiDraft": {
+    "coverNote": "This fictional DemoShop campaign is a demo and remains in NEEDS_INFORMATION because the structured fields conflict with the notes on VTA and the payment model. Please clarify these requirements before proposal preparation proceeds.",
+    "nextSteps": [
+      "Confirm whether VTA should be disabled or required.",
+      "Confirm whether payment should be based on installs and registrations or purchases only."
+    ]
+  },
+  "persisted": true,
+  "workflowUnpublished": true,
+  "verifiedAt": "2026-10-29T10:43:24.668Z"
+}

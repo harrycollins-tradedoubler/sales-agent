@@ -1,0 +1,22 @@
+{
+  "workflowId": "tmxmOv15c3EbFh1W",
+  "active": true,
+  "mode": "polling",
+  "intervalSeconds": 30,
+  "executionId": "147074",
+  "credentialOwner": "Harry Collins",
+  "chatRecipient": "Coe Agent",
+  "chatId": "19:7c1292a6-6558-432c-8d0b-42ec51fded4a_fd5294bb-3be2-4fee-9016-3ac2450b5fd1@unq.gbl.spaces",
+  "replyMessageId": "1793722055987",
+  "replySender": "Harry Collins",
+  "campaignId": "CHAT-001",
+  "version": 1,
+  "figures": {
+    "installs": 2000,
+    "registrations": 300,
+    "grossProfit": 1050
+  },
+  "replyDelivered": true,
+  "originalWorkflowUnchanged": true,
+  "verifiedAt": "2026-11-03T16:09:34.371Z"
+}

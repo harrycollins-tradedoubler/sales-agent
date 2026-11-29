@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {request,host} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+import {userMarketCapResource} from './market-caps.mjs';
+assert.equal(new URL(host).origin,'https://coe-n8n.coe-untrust-eu-de.prod.tddrift.net');
+const tables=JSON.parse(fs.readFileSync(new URL('./tables.json',import.meta.url)));
+const backup=JSON.parse(fs.readFileSync(new URL('./resources-before-user-market-caps.json',import.meta.url)));
+const route='data-tables/'+tables.resources.id+'/rows';
+const current=request(route+'?limit=100');assert.equal(current.nextCursor??null,null);
+const caps=current.data.filter(r=>r.resource_id==='R2');assert.equal(caps.length,1);
+const previous=backup.data.filter(r=>r.resource_id==='R2');assert.equal(previous.length,1);
+assert.deepEqual(caps[0],previous[0],'Resource changed since backup; review before updating');
+request(route+'/upsert',{method:'POST',body:{filter:{type:'and',filters:[{columnName:'resource_id',condition:'eq',value:'R2'}]},data:userMarketCapResource,returnData:true}});
+const after=request(route+'?limit=100');assert.equal(after.nextCursor??null,null);
+const installed=after.data.filter(r=>r.resource_id==='R2');assert.equal(installed.length,1);
+for(const [key,value] of Object.entries(userMarketCapResource))assert.deepEqual(installed[0][key],value);
+for(const other of backup.data.filter(r=>r.resource_id!=='R2'))assert.deepEqual(after.data.find(r=>r.id===other.id),other,'Unrelated resource changed');
+console.log(JSON.stringify({resource:'R2',status:installed[0].status,demoOnly:installed[0].demo_only,ranges:JSON.parse(installed[0].data_json).ranges.length,unrelatedResourcesPreserved:true}));

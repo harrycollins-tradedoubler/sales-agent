@@ -1,0 +1,54 @@
+import fs from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {planSync} from './sync.mjs';
+const source=JSON.parse(fs.readFileSync(new URL('./source.json',import.meta.url),'utf8'));
+const tables=JSON.parse(fs.readFileSync(new URL('./tables.json',import.meta.url),'utf8'));
+const metadata=JSON.parse(fs.readFileSync(new URL('./source-probe-result.json',import.meta.url),'utf8'))['Resolve SharePoint workbook'][0].data.main[0][0].json;
+const nodes=[],connections={};
+const add=(name,type,typeVersion,parameters,position,extras={})=>nodes.push({id:randomUUID(),name,type,typeVersion,parameters,position,...extras});
+const code=(name,jsCode,x,y=240)=>add(name,'n8n-nodes-base.code',2,{mode:'runOnceForAllItems',language:'javaScript',jsCode},[x,y]);
+const connect=(from,to,port=0)=>{connections[from]??={main:[]};connections[from].main[port]??=[];connections[from].main[port].push({node:to,type:'main',index:0});};
+const credential={microsoftOAuth2Api:{id:'MQapbpA4ZCJpxGpa',name:'Microsoft account'}};
+const graph=(name,url,x)=>add(name,'n8n-nodes-base.httpRequest',4.2,{method:'GET',url,authentication:'predefinedCredentialType',nodeCredentialType:'microsoftOAuth2Api',options:{timeout:30000}},[x,240],{credentials:credential});
+const get=(name,table,filter,x)=>add(name,'n8n-nodes-base.dataTable',1.1,{resource:'row',operation:'get',dataTableId:{__rl:true,value:table.id,mode:'id'},returnAll:true,matchType:'allConditions',filters:{conditions:[{keyName:'source_key',condition:'eq',keyValue:filter}]}},[x,240],{alwaysOutputData:true});
+const upsert=(name,table,key,x,y=240)=>add(name,'n8n-nodes-base.dataTable',1.1,{resource:'row',operation:'upsert',dataTableId:{__rl:true,value:table.id,mode:'id'},matchType:'allConditions',
+ filters:{conditions:[{keyName:key,condition:'eq',keyValue:'={{ $json.'+key+' }}'}]},columns:{mappingMode:'autoMapInputData',value:{},matchingColumns:[],schema:table.columns.map(column=>({id:column.name,displayName:column.name,type:column.type,required:false,defaultMatch:false,display:true,readOnly:false,removed:false})),attemptToConvertTypes:false,convertFieldsToString:false},options:{}},[x,y]);
+const branch=(name,expression,x,y=240)=>add(name,'n8n-nodes-base.if',2.3,{conditions:{options:{caseSensitive:true,leftValue:'',typeValidation:'strict',version:2},conditions:[{id:randomUUID(),leftValue:expression,rightValue:true,operator:{type:'boolean',operation:'true',singleValue:true}}],combinator:'and'},options:{}},[x,y]);
+
+add('Sync now','n8n-nodes-base.manualTrigger',1,{},[0,240]);
+add('Every 15 minutes - enable after pilot','n8n-nodes-base.scheduleTrigger',1.2,{rule:{interval:[{field:'minutes',minutesInterval:15}]}},[0,460],{disabled:true});
+graph('Resolve SharePoint workbook','https://graph.microsoft.com/v1.0/shares/'+source.shareId+'/driveItem?$select=id,name,parentReference,eTag,lastModifiedDateTime,webUrl,size',260);
+code('Identify and pin source',`const meta=$input.first().json;if(meta.id!==${JSON.stringify(metadata.id)}||meta.parentReference?.driveId!==${JSON.stringify(metadata.parentReference.driveId)})throw Error('Sharing link resolves to an unexpected workbook');if(!meta.eTag)throw Error('Source eTag missing');return [{json:{meta,sourceKey:JSON.stringify([meta.parentReference.driveId,meta.id,'Client deductions']),sheet:'Client deductions',sourceUrl:${JSON.stringify(source.sourceUrl)},runId:String($execution.id),forceRead:false}}];`,520);
+get('Read last successful sync',tables.state,"={{ $('Identify and pin source').first().json.sourceKey }}",780);
+code('Check for workbook changes',`const context=$('Identify and pin source').first().json;const states=$input.all().map(item=>item.json).filter(row=>row.source_key);if(states.length>1)throw Error('Duplicate source-state records require review');const state=states[0]||null;return [{json:{...context,state,changed:context.forceRead||!state||state.success_etag!==context.meta.eTag}}];`,1040);
+branch('Workbook changed?','={{ $json.changed }}',1300);
+graph('Read Client deductions rows',`={{ "https://graph.microsoft.com/v1.0/drives/" + $('Identify and pin source').first().json.meta.parentReference.driveId + "/items/" + $('Identify and pin source').first().json.meta.id + "/workbook/worksheets/Client%20deductions/usedRange(valuesOnly=true)" }}`,1560);
+graph('Recheck workbook version',`={{ "https://graph.microsoft.com/v1.0/drives/" + $('Identify and pin source').first().json.meta.parentReference.driveId + "/items/" + $('Identify and pin source').first().json.meta.id + "?$select=id,eTag,lastModifiedDateTime" }}`,1820);
+get('Read existing staged events',tables.rows,"={{ $('Identify and pin source').first().json.sourceKey }}",2080);
+code('Build validated sync plan',`${planSync.toString()}\nconst context=$('Identify and pin source').first().json;const after=$('Recheck workbook version').first().json;
+if(after.eTag!==context.meta.eTag)return [{json:{status:'SOURCE_CHANGED_DURING_READ',sourceKey:context.sourceKey,sourceEtag:context.meta.eTag,sourceCount:0,inserted:0,updated:0,unchanged:0,rejected:1,missingFromSource:0,issues:[{reason:'Workbook changed while reading. Retry; no rows written.'}],changes:[]}}];
+return [{json:planSync(context.meta,$('Read Client deductions rows').first().json,$input.all().map(item=>item.json).filter(row=>row.record_key),{sheet:context.sheet,sourceUrl:context.sourceUrl},context.runId)}];`,2340);
+branch('Batch valid?','={{ $json.status === "READY" }}',2600);
+branch('Rows need inserting or updating?','={{ $json.changes.length > 0 }}',2860);
+code('Prepare changed event rows',`return $input.first().json.changes.map(json=>({json}));`,3120);
+upsert('Upsert staged events',tables.rows,'record_key',3380);
+code('Prepare successful sync state',`const context=$('Identify and pin source').first().json;const plan=$('Build validated sync plan').first().json;return [{json:{source_key:context.sourceKey,success_etag:context.meta.eTag,source_modified_at:context.meta.lastModifiedDateTime,last_success_at:new Date().toISOString(),last_run_id:context.runId,source_count:plan.sourceCount,missing_from_source:plan.missingFromSource}}];`,3640);
+upsert('Commit successful source version',tables.state,'source_key',3900);
+code('Prepare sync result log',`const plan=$('Build validated sync plan').first().json;const context=$('Identify and pin source').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:plan.status==='READY'?(plan.missingFromSource>0?'SYNCED_REVIEW_REQUIRED':'SYNCED'):plan.status,source_etag:context.meta.eTag,inserted_count:plan.inserted,updated_count:plan.updated,unchanged_count:plan.unchanged,source_count:plan.sourceCount,rejected_count:plan.rejected,missing_count:plan.missingFromSource||0,issues_json:JSON.stringify(plan.issues),finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];`,4160);
+code('Prepare unchanged result log',`const context=$('Check for workbook changes').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:'UNCHANGED',source_etag:context.meta.eTag,inserted_count:0,updated_count:0,unchanged_count:context.state?.source_count||0,source_count:context.state?.source_count||0,rejected_count:0,missing_count:context.state?.missing_from_source||0,issues_json:'[]',finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];`,3900,620);
+upsert('Save sync run summary',tables.runs,'run_id',4420);
+code('Show sync outcome',`return $input.all().map(item=>({json:{...item.json,sourceEdited:false,recordsDeleted:0,scheduleEnabled:false,nextStep:'Inspect the staging Data Table. Edit a non-key field in Excel, save, then run Sync now again to test an update.'}}));`,4680);
+add('Pilot scope and operating notes','n8n-nodes-base.stickyNote',1,{width:1500,height:300,color:5,content:'## SharePoint → n8n Data Table sync pilot\nSource: Ascendad Wolt September Deductions.xlsx → Client deductions only. Original workbook is read-only to this workflow.\n\nManual trigger → source metadata → eTag comparison → worksheet read → version recheck → validate all events → insert/update changed rows → commit successful version → log result.\n\nEvent key uses source + AppsFlyer ID + Event Time + Event Name + Campaign + App ID. Keep those identity fields stable. Row movement is safe. Duplicate identities or invalid data block the entire batch. Missing rows are retained and counted for review; nothing is deleted. All original columns are preserved in data_json.\n\nSchedule is configured for 15 minutes but DISABLED. Workflow stays unpublished during the pilot. Run only one sync at a time. Connection: Microsoft account. No AI model or external messaging is used.'},[0,-180]);
+
+connect('Sync now','Resolve SharePoint workbook');connect('Every 15 minutes - enable after pilot','Resolve SharePoint workbook');
+const start=['Resolve SharePoint workbook','Identify and pin source','Read last successful sync','Check for workbook changes','Workbook changed?'];for(let i=0;i<start.length-1;i++)connect(start[i],start[i+1]);
+connect('Workbook changed?','Read Client deductions rows',0);connect('Workbook changed?','Prepare unchanged result log',1);
+const read=['Read Client deductions rows','Recheck workbook version','Read existing staged events','Build validated sync plan','Batch valid?'];for(let i=0;i<read.length-1;i++)connect(read[i],read[i+1]);
+connect('Batch valid?','Rows need inserting or updating?',0);connect('Batch valid?','Prepare sync result log',1);
+connect('Rows need inserting or updating?','Prepare changed event rows',0);connect('Rows need inserting or updating?','Prepare successful sync state',1);
+connect('Prepare changed event rows','Upsert staged events');connect('Upsert staged events','Prepare successful sync state');connect('Prepare successful sync state','Commit successful source version');connect('Commit successful source version','Prepare sync result log');
+connect('Prepare sync result log','Save sync run summary');connect('Prepare unchanged result log','Save sync run summary');connect('Save sync run summary','Show sync outcome');
+const workflow={name:'Appiness — SharePoint to Data Table Sync Pilot',nodes,connections,settings:{executionOrder:'v1',timezone:'Europe/London',saveManualExecutions:true,executionTimeout:240}};
+const file=new URL('./sharepoint-sync.workflow.json',import.meta.url);
+if(fs.existsSync(file)){const before=JSON.parse(fs.readFileSync(file,'utf8'));for(const node of nodes){const previous=before.nodes.find(item=>item.name===node.name);if(previous)node.id=previous.id;}}
+fs.writeFileSync(file,JSON.stringify(workflow,null,2)+'\n');console.log('Built '+nodes.length+'-node sync pilot.');

@@ -1,0 +1,1228 @@
+{
+  "updatedAt": "2026-11-03T09:42:15.051Z",
+  "createdAt": "2026-11-03T09:26:15.697Z",
+  "id": "JEBtWedJf3ZUU3nU",
+  "name": "Appiness — SharePoint to Data Table Sync Pilot",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b4ef85e4-94b6-4a5b-8c42-1fc77906c876",
+      "name": "Sync now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "a4f5c918-5583-4b7e-82d9-217879576155",
+      "name": "Every 15 minutes - enable after pilot",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        576
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://graph.microsoft.com/v1.0/shares/u!aHR0cHM6Ly90cmFkZWRvdWJsZXJncm91cC5zaGFyZXBvaW50LmNvbS86eDovcy9URF9BcHAvSVFBSGlWM3NacTJqUzZzSGotTmxDenFJQVROU0VKcXNudFhyazU3OUhOaVJjYWc_ZT1wU0FBWTY/driveItem?$select=id,name,parentReference,eTag,lastModifiedDateTime,webUrl,size",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "ce6a917b-3b04-4d85-a8be-16c843e8f349",
+      "name": "Resolve SharePoint workbook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        480
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const meta=$input.first().json;if(meta.id!==\"01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI\"||meta.parentReference?.driveId!==\"b!H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx\")throw Error('Sharing link resolves to an unexpected workbook');if(!meta.eTag)throw Error('Source eTag missing');return [{json:{meta,sourceKey:JSON.stringify([meta.parentReference.driveId,meta.id,'Client deductions']),sheet:'Client deductions',sourceUrl:\"https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6\",runId:String($execution.id),forceRead:false}}];"
+      },
+      "id": "e3a23282-2958-4323-9bf2-1230cd014b38",
+      "name": "Identify and pin source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "keyValue": "={{ $('Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "ef11613d-12bf-41a7-8fda-629da09dbb7b",
+      "name": "Read last successful sync",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        480
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const context=$('Identify and pin source').first().json;const states=$input.all().map(item=>item.json).filter(row=>row.source_key);if(states.length>1)throw Error('Duplicate source-state records require review');const state=states[0]||null;return [{json:{...context,state,changed:context.forceRead||!state||state.success_etag!==context.meta.eTag}}];"
+      },
+      "id": "61721a74-d4b3-444f-880a-96e21a29c370",
+      "name": "Check for workbook changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6e3e20c4-4dea-4d0a-bda5-31d2df4f3f70",
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3481e7ba-a7da-44a6-9d90-92e02685af22",
+      "name": "Workbook changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('Identify and pin source').first().json.meta.id + \"/workbook/worksheets/Client%20deductions/usedRange(valuesOnly=true)\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a44b022f-4add-4c25-a32f-4b7e9cac0267",
+      "name": "Read Client deductions rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        384
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('Identify and pin source').first().json.meta.id + \"?$select=id,eTag,lastModifiedDateTime\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "69e32c98-ffcf-46fe-a4e5-2fd09f0399fc",
+      "name": "Recheck workbook version",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        384
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "h0SWa4CEVecnCat7",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "keyValue": "={{ $('Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "efd944ed-7c81-45ce-a6cd-6198a019a689",
+      "name": "Read existing staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        384
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function planSync(meta,range,existing,config,runId){\n const sourceKey=JSON.stringify([meta.parentReference.driveId,meta.id,config.sheet]);\n const issues=[];\n const blocked=()=>({status:'VALIDATION_FAILED',sourceKey,sourceEtag:meta.eTag,sourceCount:0,inserted:0,updated:0,unchanged:0,rejected:issues.length,issues,changes:[],deleted:0,missingFromSource:0});\n if(!Array.isArray(range.values)||!Array.isArray(range.values[0])){issues.push({reason:'Missing header row'});return blocked();}\n const headers=range.values[0].map(value=>String(value??'').trim());\n const required=['AppsFlyer ID','Event Time','Event Name','Campaign','Country Code','Event Revenue','Event Revenue Currency','Event Revenue USD','Media Source'];\n for(const header of required)if(!headers.includes(header))issues.push({field:header,reason:'Required source column missing'});\n if(headers.some(header=>!header)||new Set(headers).size!==headers.length)issues.push({reason:'Blank or duplicate source headers'});\n const currentExisting=existing.filter(row=>row.source_key===sourceKey);\n if(new Set(currentExisting.map(row=>row.record_key)).size!==currentExisting.length)issues.push({reason:'Duplicate keys already exist in target table'});\n if(issues.length)return blocked();\n const changes=[];let inserted=0,updated=0,unchanged=0,sourceCount=0;\n const seen=new Set();\n for(let index=1;index<range.values.length;index++){\n  const values=range.values[index];if(values.every(value=>value===null||value===''||value===undefined))continue;\n  sourceCount++;\n  const sourceRow=(range.rowIndex||0)+index+1;\n  if(values.slice(headers.length).some(value=>value!==null&&value!=='')){issues.push({row:sourceRow,reason:'Populated values beyond known headers'});continue;}\n  const raw=Object.fromEntries(headers.map((header,column)=>[header,values[column]??null]));\n  for(const field of ['AppsFlyer ID','Event Time','Event Name','Campaign']){\n   if(raw[field]===null||!String(raw[field]).trim())issues.push({row:sourceRow,field,reason:'Missing event identity'});\n  }\n  if(typeof raw['AppsFlyer ID']==='number'&&!Number.isSafeInteger(raw['AppsFlyer ID']))issues.push({row:sourceRow,field:'AppsFlyer ID',reason:'Unsafe numeric identifier; keep IDs as text'});\n  for(const field of ['Event Revenue','Event Revenue USD']){\n   const value=raw[field];if(value!==null&&value!==''&&(typeof value!=='number'||!Number.isFinite(value)))issues.push({row:sourceRow,field,reason:'Expected a numeric amount or blank'});\n  }\n  if(raw['Event Revenue Currency']!==null&&raw['Event Revenue Currency']!==''&&!/^[A-Z]{3}$/.test(raw['Event Revenue Currency']))issues.push({row:sourceRow,field:'Event Revenue Currency',reason:'Expected three-letter currency code'});\n  const recordKey=JSON.stringify([sourceKey,raw['AppsFlyer ID'],raw['Event Time'],raw['Event Name'],raw.Campaign,raw['App ID']??null]);\n  if(seen.has(recordKey))issues.push({row:sourceRow,reason:'Duplicate event identity in source'});\n  seen.add(recordKey);\n  const fingerprint=JSON.stringify(Object.fromEntries(Object.entries(raw).sort(([left],[right])=>left.localeCompare(right))));\n  const previous=currentExisting.find(row=>row.record_key===recordKey);\n  if(previous?.row_fingerprint===fingerprint&&previous.source_row===sourceRow){unchanged++;continue;}\n  if(previous)updated++;else inserted++;\n  changes.push({record_key:recordKey,source_key:sourceKey,source_file:meta.name,source_sheet:config.sheet,\n   source_row:sourceRow,source_url:config.sourceUrl,source_etag:meta.eTag,\n   source_modified_at:meta.lastModifiedDateTime,appsflyer_id:String(raw['AppsFlyer ID']),event_time:String(raw['Event Time']),\n   event_name:String(raw['Event Name']),campaign:String(raw.Campaign),country_code:String(raw['Country Code']||''),\n   media_source:String(raw['Media Source']||''),event_revenue:raw['Event Revenue']===''?null:raw['Event Revenue'],\n   revenue_currency:String(raw['Event Revenue Currency']||''),event_revenue_usd:raw['Event Revenue USD']===''?null:raw['Event Revenue USD'],\n   app_id:String(raw['App ID']||''),platform:String(raw.Platform||''),deduction_status:String(raw.Status||''),deduction_reason:String(raw.Reason||''),\n   data_json:JSON.stringify(raw),row_fingerprint:fingerprint,sync_run_id:runId,last_synced_at:new Date().toISOString(),\n  });\n }\n if(issues.length)return {...blocked(),sourceCount};\n return {status:'READY',sourceKey,sourceEtag:meta.eTag,sourceCount,inserted,updated,unchanged,rejected:0,issues:[],changes,deleted:0,\n  missingFromSource:currentExisting.filter(row=>!seen.has(row.record_key)).length};\n}\nconst context=$('Identify and pin source').first().json;const after=$('Recheck workbook version').first().json;\nif(after.eTag!==context.meta.eTag)return [{json:{status:'SOURCE_CHANGED_DURING_READ',sourceKey:context.sourceKey,sourceEtag:context.meta.eTag,sourceCount:0,inserted:0,updated:0,unchanged:0,rejected:1,missingFromSource:0,issues:[{reason:'Workbook changed while reading. Retry; no rows written.'}],changes:[]}}];\nreturn [{json:planSync(context.meta,$('Read Client deductions rows').first().json,$input.all().map(item=>item.json).filter(row=>row.record_key),{sheet:context.sheet,sourceUrl:context.sourceUrl},context.runId)}];"
+      },
+      "id": "e611ba8f-9992-489d-8973-07c3a8946776",
+      "name": "Build validated sync plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "baa7f19f-4505-412b-a371-7ea945656ddd",
+              "leftValue": "={{ $json.status === \"READY\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e639c303-39b3-4d61-b909-b5b2ce2accf5",
+      "name": "Batch valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2240,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6266eeae-ff1b-4312-b23f-ce5a53bf2f1c",
+              "leftValue": "={{ $json.changes.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9fa2f98b-f2c0-4093-b384-e680bf0ff3e0",
+      "name": "Rows need inserting or updating?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2464,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.first().json.changes.map(json=>({json}));"
+      },
+      "id": "6f0add6d-8d1e-4171-92be-34e264d58a7e",
+      "name": "Prepare changed event rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "h0SWa4CEVecnCat7",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "record_key",
+              "keyValue": "={{ $json.record_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_file",
+              "displayName": "source_file",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_sheet",
+              "displayName": "source_sheet",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "appsflyer_id",
+              "displayName": "appsflyer_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_time",
+              "displayName": "event_time",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_name",
+              "displayName": "event_name",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "campaign",
+              "displayName": "campaign",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "country_code",
+              "displayName": "country_code",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "media_source",
+              "displayName": "media_source",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "revenue_currency",
+              "displayName": "revenue_currency",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "app_id",
+              "displayName": "app_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "deduction_status",
+              "displayName": "deduction_status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "deduction_reason",
+              "displayName": "deduction_reason",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "data_json",
+              "displayName": "data_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "row_fingerprint",
+              "displayName": "row_fingerprint",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sync_run_id",
+              "displayName": "sync_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_synced_at",
+              "displayName": "last_synced_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_row",
+              "displayName": "source_row",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_revenue",
+              "displayName": "event_revenue",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_revenue_usd",
+              "displayName": "event_revenue_usd",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "35e593d0-c4e1-41f3-b969-762e2d06aee4",
+      "name": "Upsert staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2912,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const context=$('Identify and pin source').first().json;const plan=$('Build validated sync plan').first().json;return [{json:{source_key:context.sourceKey,success_etag:context.meta.eTag,source_modified_at:context.meta.lastModifiedDateTime,last_success_at:new Date().toISOString(),last_run_id:context.runId,source_count:plan.sourceCount,missing_from_source:plan.missingFromSource}}];"
+      },
+      "id": "6df247dc-5e2f-4720-9ad3-c90e76269261",
+      "name": "Prepare successful sync state",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "keyValue": "={{ $json.source_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "success_etag",
+              "displayName": "success_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_success_at",
+              "displayName": "last_success_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_run_id",
+              "displayName": "last_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_from_source",
+              "displayName": "missing_from_source",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "03e4e1b5-61bc-4d28-b4ac-88fa0126a9fc",
+      "name": "Commit successful source version",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3360,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const plan=$('Build validated sync plan').first().json;const context=$('Identify and pin source').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:plan.status==='READY'?(plan.missingFromSource>0?'SYNCED_REVIEW_REQUIRED':'SYNCED'):plan.status,source_etag:context.meta.eTag,inserted_count:plan.inserted,updated_count:plan.updated,unchanged_count:plan.unchanged,source_count:plan.sourceCount,rejected_count:plan.rejected,missing_count:plan.missingFromSource||0,issues_json:JSON.stringify(plan.issues),finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "id": "133c9d2f-89e4-41e9-ab23-efff2a7c92a5",
+      "name": "Prepare sync result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3584,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const context=$('Check for workbook changes').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:'UNCHANGED',source_etag:context.meta.eTag,inserted_count:0,updated_count:0,unchanged_count:context.state?.source_count||0,source_count:context.state?.source_count||0,rejected_count:0,missing_count:context.state?.missing_from_source||0,issues_json:'[]',finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "id": "a427359a-0077-4b7e-b361-787ee2e5fec4",
+      "name": "Prepare unchanged result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3584,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mClHHR0iSzP0T6Nc",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "run_id",
+              "keyValue": "={{ $json.run_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "issues_json",
+              "displayName": "issues_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "inserted_count",
+              "displayName": "inserted_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_count",
+              "displayName": "updated_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "unchanged_count",
+              "displayName": "unchanged_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rejected_count",
+              "displayName": "rejected_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_count",
+              "displayName": "missing_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "275a5fc6-d3f7-4ac7-86cf-a7fa3bf5bb14",
+      "name": "Save sync run summary",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3808,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item=>({json:{...item.json,sourceEdited:false,recordsDeleted:0,scheduleEnabled:false,nextStep:'Inspect the staging Data Table. Edit a non-key field in Excel, save, then run Sync now again to test an update.'}}));"
+      },
+      "id": "2ffb2555-9d39-45bd-88cb-db9cb8eef512",
+      "name": "Show sync outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SharePoint → n8n Data Table sync pilot\nSource: Ascendad Wolt September Deductions.xlsx → Client deductions only. Original workbook is read-only to this workflow.\n\nManual trigger → source metadata → eTag comparison → worksheet read → version recheck → validate all events → insert/update changed rows → commit successful version → log result.\n\nEvent key uses source + AppsFlyer ID + Event Time + Event Name + Campaign + App ID. Keep those identity fields stable. Row movement is safe. Duplicate identities or invalid data block the entire batch. Missing rows are retained and counted for review; nothing is deleted. All original columns are preserved in data_json.\n\nSchedule is configured for 15 minutes but DISABLED. Workflow stays unpublished during the pilot. Run only one sync at a time. Connection: Microsoft account. No AI model or external messaging is used.",
+        "height": 300,
+        "width": 1500,
+        "color": 5
+      },
+      "id": "1fe03faa-5899-4482-9c3f-acdd982abcf6",
+      "name": "Pilot scope and operating notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -176
+      ]
+    }
+  ],
+  "connections": {
+    "Sync now": {
+      "main": [
+        [
+          {
+            "node": "Resolve SharePoint workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 minutes - enable after pilot": {
+      "main": [
+        []
+      ]
+    },
+    "Resolve SharePoint workbook": {
+      "main": [
+        [
+          {
+            "node": "Identify and pin source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify and pin source": {
+      "main": [
+        [
+          {
+            "node": "Read last successful sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read last successful sync": {
+      "main": [
+        [
+          {
+            "node": "Check for workbook changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for workbook changes": {
+      "main": [
+        [
+          {
+            "node": "Workbook changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workbook changed?": {
+      "main": [
+        [
+          {
+            "node": "Read Client deductions rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare unchanged result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Client deductions rows": {
+      "main": [
+        [
+          {
+            "node": "Recheck workbook version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck workbook version": {
+      "main": [
+        [
+          {
+            "node": "Read existing staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read existing staged events": {
+      "main": [
+        [
+          {
+            "node": "Build validated sync plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build validated sync plan": {
+      "main": [
+        [
+          {
+            "node": "Batch valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch valid?": {
+      "main": [
+        [
+          {
+            "node": "Rows need inserting or updating?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows need inserting or updating?": {
+      "main": [
+        [
+          {
+            "node": "Prepare changed event rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare changed event rows": {
+      "main": [
+        [
+          {
+            "node": "Upsert staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert staged events": {
+      "main": [
+        [
+          {
+            "node": "Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare successful sync state": {
+      "main": [
+        [
+          {
+            "node": "Commit successful source version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit successful source version": {
+      "main": [
+        [
+          {
+            "node": "Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare sync result log": {
+      "main": [
+        [
+          {
+            "node": "Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare unchanged result log": {
+      "main": [
+        [
+          {
+            "node": "Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save sync run summary": {
+      "main": [
+        [
+          {
+            "node": "Show sync outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London",
+    "saveManualExecutions": true,
+    "executionTimeout": 240,
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "168f82e7-1d89-4d3f-bf56-10678fcc128e",
+  "activeVersionId": null,
+  "versionCounter": 6,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-11-03T09:26:15.700Z",
+      "createdAt": "2026-11-03T09:26:15.700Z",
+      "role": "workflow:owner",
+      "workflowId": "JEBtWedJf3ZUU3nU",
+      "projectId": "IqHIsdVXEkPdOvJ4",
+      "project": {
+        "updatedAt": "2025-12-08T11:01:04.010Z",
+        "createdAt": "2025-12-08T10:53:25.143Z",
+        "id": "IqHIsdVXEkPdOvJ4",
+        "name": "Harry Collins <harry.collins@tradedoubler.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "e6892419-3e4b-495f-b77a-39cdb99070d6"
+      }
+    }
+  ],
+  "tags": [],
+  "activeVersion": null
+}

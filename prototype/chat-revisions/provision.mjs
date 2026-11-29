@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {request} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const projectId='IqHIsdVXEkPdOvJ4',name='appiness_chat_revision_demo_sessions';
+const columns=['session_id','state_json','transcript_json','updated_at','last_execution'].map(name=>({name,type:'string'}));
+const list=request('data-tables?limit=100');assert.equal(list.nextCursor??null,null);
+let table=list.data.find(t=>t.name===name&&t.projectId===projectId);
+if(!table)table=request('data-tables',{method:'POST',body:{name,projectId,columns}});
+if(!table.columns)table=request('data-tables/'+table.id);
+for(const c of columns)assert.equal(table.columns.find(t=>t.name===c.name)?.type,c.type);
+fs.writeFileSync(new URL('./table.json',import.meta.url),JSON.stringify({id:table.id,name,projectId,columns},null,2));
+console.log(JSON.stringify({id:table.id,name}));

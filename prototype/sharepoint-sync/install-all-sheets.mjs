@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {request} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const record=JSON.parse(fs.readFileSync(new URL('./n8n-workflow.json',import.meta.url)));
+const desired=JSON.parse(fs.readFileSync(new URL('./all-sheets.workflow.json',import.meta.url)));
+assert.equal(request('workflows/'+record.id).active,false);
+request('workflows/'+record.id,{method:'PUT',body:desired});
+const saved=request('workflows/'+record.id);
+assert.deepEqual(saved.nodes,desired.nodes);assert.deepEqual(saved.connections,desired.connections);
+assert.equal(saved.active,false);assert.equal(saved.nodes.find(n=>n.type==='n8n-nodes-base.scheduleTrigger').disabled,true);
+Object.assign(record,{scope:['Client deductions','All delivery','UA Fraud','CTV Fraud'],active:false,scheduleEnabled:false,verifiedAt:new Date().toISOString()});
+fs.writeFileSync(new URL('./n8n-workflow.json',import.meta.url),JSON.stringify(record,null,2));
+console.log(JSON.stringify(record));

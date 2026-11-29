@@ -1,0 +1,23 @@
+# Local credentials and environment configuration
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.pfx
+*.p12
+.aws/
+
+# Dependencies and runtime caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local editor and operating system files
+.DS_Store
+Thumbs.db
+~$*

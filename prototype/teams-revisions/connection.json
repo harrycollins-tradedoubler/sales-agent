@@ -1,0 +1,31 @@
+{
+  "executionId": "147039",
+  "me": {
+    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users(id,displayName,userPrincipalName)/$entity",
+    "id": "fd5294bb-3be2-4fee-9016-3ac2450b5fd1",
+    "displayName": "Harry Collins",
+    "userPrincipalName": "harry.collins@tradedoubler.com"
+  },
+  "chat": {
+    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#chats(id,chatType,topic)/$entity",
+    "id": "19:7c1292a6-6558-432c-8d0b-42ec51fded4a_fd5294bb-3be2-4fee-9016-3ac2450b5fd1@unq.gbl.spaces",
+    "topic": null,
+    "chatType": "oneOnOne"
+  },
+  "members": [
+    {
+      "userId": "7c1292a6-6558-432c-8d0b-42ec51fded4a",
+      "displayName": "Coe Agent",
+      "roles": [
+        "owner"
+      ]
+    },
+    {
+      "userId": "fd5294bb-3be2-4fee-9016-3ac2450b5fd1",
+      "displayName": "Harry Collins",
+      "roles": [
+        "owner"
+      ]
+    }
+  ]
+}

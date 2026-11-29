@@ -1,0 +1,305 @@
+{
+  "pricing": {
+    "id": "SO3YBZlmoefZUhzM",
+    "name": "appiness_demo_v2_pricing",
+    "projectId": "IqHIsdVXEkPdOvJ4",
+    "columns": [
+      {
+        "name": "rule_id",
+        "type": "string"
+      },
+      {
+        "name": "market",
+        "type": "string"
+      },
+      {
+        "name": "platform",
+        "type": "string"
+      },
+      {
+        "name": "currency",
+        "type": "string"
+      },
+      {
+        "name": "model",
+        "type": "string"
+      },
+      {
+        "name": "vta",
+        "type": "string"
+      },
+      {
+        "name": "duration_days",
+        "type": "number"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "client_cpi",
+        "type": "number"
+      },
+      {
+        "name": "client_cpr",
+        "type": "number"
+      },
+      {
+        "name": "registration_rate",
+        "type": "number"
+      },
+      {
+        "name": "minimum_margin",
+        "type": "number"
+      },
+      {
+        "name": "valid_from",
+        "type": "string"
+      },
+      {
+        "name": "valid_until",
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      }
+    ]
+  },
+  "supply": {
+    "id": "jiOXxuZpPctShZiG",
+    "name": "appiness_demo_v2_supply",
+    "projectId": "IqHIsdVXEkPdOvJ4",
+    "columns": [
+      {
+        "name": "estimate_id",
+        "type": "string"
+      },
+      {
+        "name": "market",
+        "type": "string"
+      },
+      {
+        "name": "platform",
+        "type": "string"
+      },
+      {
+        "name": "currency",
+        "type": "string"
+      },
+      {
+        "name": "model",
+        "type": "string"
+      },
+      {
+        "name": "vta",
+        "type": "string"
+      },
+      {
+        "name": "duration_days",
+        "type": "number"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "scenario",
+        "type": "string"
+      },
+      {
+        "name": "publisher",
+        "type": "string"
+      },
+      {
+        "name": "publisher_cpi",
+        "type": "number"
+      },
+      {
+        "name": "publisher_cpr",
+        "type": "number"
+      },
+      {
+        "name": "max_installs",
+        "type": "number"
+      },
+      {
+        "name": "max_registrations",
+        "type": "number"
+      },
+      {
+        "name": "valid_from",
+        "type": "string"
+      },
+      {
+        "name": "valid_until",
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      }
+    ]
+  },
+  "campaigns": {
+    "id": "fgGd63LOxaIFIYXK",
+    "name": "appiness_demo_v2_campaigns",
+    "projectId": "IqHIsdVXEkPdOvJ4",
+    "columns": [
+      {
+        "name": "campaign_id",
+        "type": "string"
+      },
+      {
+        "name": "advertiser",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "draft_status",
+        "type": "string"
+      },
+      {
+        "name": "demo_only",
+        "type": "boolean"
+      },
+      {
+        "name": "payload_json",
+        "type": "string"
+      },
+      {
+        "name": "last_updated",
+        "type": "string"
+      }
+    ]
+  },
+  "resources": {
+    "id": "ZJlXBZZ1NzPeKE9I",
+    "name": "appiness_demo_v2_resources",
+    "projectId": "IqHIsdVXEkPdOvJ4",
+    "columns": [
+      {
+        "name": "resource_id",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "market",
+        "type": "string"
+      },
+      {
+        "name": "platform",
+        "type": "string"
+      },
+      {
+        "name": "category",
+        "type": "string"
+      },
+      {
+        "name": "currency",
+        "type": "string"
+      },
+      {
+        "name": "owner",
+        "type": "string"
+      },
+      {
+        "name": "source_location",
+        "type": "string"
+      },
+      {
+        "name": "resource_version",
+        "type": "string"
+      },
+      {
+        "name": "retrieved_at",
+        "type": "string"
+      },
+      {
+        "name": "valid_until",
+        "type": "string"
+      },
+      {
+        "name": "refresh_days",
+        "type": "number"
+      },
+      {
+        "name": "demo_only",
+        "type": "boolean"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "data_json",
+        "type": "string"
+      }
+    ]
+  },
+  "clientIntake": {
+    "id": "9bzL9UsAHvtxUsS0",
+    "name": "appiness_client_intake",
+    "projectId": "IqHIsdVXEkPdOvJ4",
+    "columns": [
+      {
+        "name": "lead_id",
+        "type": "string"
+      },
+      {
+        "name": "submission_id",
+        "type": "string"
+      },
+      {
+        "name": "app_name",
+        "type": "string"
+      },
+      {
+        "name": "sales_market",
+        "type": "string"
+      },
+      {
+        "name": "projection_raw",
+        "type": "string"
+      },
+      {
+        "name": "mmp",
+        "type": "string"
+      },
+      {
+        "name": "proposal_sent_raw",
+        "type": "string"
+      },
+      {
+        "name": "intake_status",
+        "type": "string"
+      },
+      {
+        "name": "issue_count",
+        "type": "number"
+      },
+      {
+        "name": "issues_json",
+        "type": "string"
+      },
+      {
+        "name": "source_fingerprint",
+        "type": "string"
+      },
+      {
+        "name": "payload_json",
+        "type": "string"
+      },
+      {
+        "name": "imported_at",
+        "type": "string"
+      }
+    ]
+  }
+}

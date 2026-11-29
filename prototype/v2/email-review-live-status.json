@@ -1,0 +1,66 @@
+{
+  "campaignId": "APP-EMAIL-DEMO-20261111-01",
+  "stored": true,
+  "version": 2,
+  "status": "READY_FOR_HUMAN_REVIEW",
+  "installs": 2000,
+  "clientSpending": 3500,
+  "publisherCost": 2450,
+  "historyVersions": [
+    1
+  ],
+  "approved": false,
+  "emailDelivery": {
+    "recipient": "harry.collins@tradedoubler.com",
+    "version": 2,
+    "status": "SENT",
+    "at": "2026-11-11T14:10:22.759Z"
+  },
+  "executions": [
+    {
+      "id": "179952",
+      "status": "error",
+      "startedAt": "2026-11-11T14:23:09.130Z",
+      "stoppedAt": "2026-11-11T14:23:09.167Z"
+    },
+    {
+      "id": "179936",
+      "status": "success",
+      "startedAt": "2026-11-11T14:17:02.642Z",
+      "stoppedAt": "2026-11-11T14:18:14.309Z"
+    },
+    {
+      "id": "179935",
+      "status": "success",
+      "startedAt": "2026-11-11T14:17:00.469Z",
+      "stoppedAt": "2026-11-11T14:18:13.415Z"
+    },
+    {
+      "id": "179910",
+      "status": "success",
+      "startedAt": "2026-11-11T14:10:12.031Z",
+      "stoppedAt": "2026-11-11T14:18:12.573Z"
+    },
+    {
+      "id": "179905",
+      "status": "success",
+      "startedAt": "2026-11-11T14:08:05.823Z",
+      "stoppedAt": "2026-11-11T14:18:11.720Z"
+    },
+    {
+      "id": "179793",
+      "status": "success",
+      "startedAt": "2026-11-11T13:32:06.684Z",
+      "stoppedAt": "2026-11-11T13:32:18.871Z"
+    },
+    {
+      "id": "179734",
+      "status": "success",
+      "startedAt": "2026-11-11T13:11:09.787Z",
+      "stoppedAt": "2026-11-11T13:11:22.072Z"
+    }
+  ],
+  "error": {
+    "message": "Provide a Sales lead reference of 3-80 letters, numbers, hyphens or underscores. [line 1]"
+  }
+}

@@ -1,0 +1,4842 @@
+{
+  "name": "Appiness — SharePoint to Data Table Sync Pilot",
+  "nodes": [
+    {
+      "id": "b4ef85e4-94b6-4a5b-8c42-1fc77906c876",
+      "name": "Sync now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "id": "a4f5c918-5583-4b7e-82d9-217879576155",
+      "name": "Every 15 minutes - enable after pilot",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        460
+      ],
+      "disabled": true
+    },
+    {
+      "id": "ce6a917b-3b04-4d85-a8be-16c843e8f349",
+      "name": "Resolve SharePoint workbook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/shares/u!aHR0cHM6Ly90cmFkZWRvdWJsZXJncm91cC5zaGFyZXBvaW50LmNvbS86eDovcy9URF9BcHAvSVFBSGlWM3NacTJqUzZzSGotTmxDenFJQVROU0VKcXNudFhyazU3OUhOaVJjYWc_ZT1wU0FBWTY/driveItem?$select=id,name,parentReference,eTag,lastModifiedDateTime,webUrl,size",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        260,
+        240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "e3a23282-2958-4323-9bf2-1230cd014b38",
+      "name": "Identify and pin source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const meta=$input.first().json;if(meta.id!==\"01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI\"||meta.parentReference?.driveId!==\"b!H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx\")throw Error('Sharing link resolves to an unexpected workbook');if(!meta.eTag)throw Error('Source eTag missing');return [{json:{meta,sourceKey:JSON.stringify([meta.parentReference.driveId,meta.id,'Client deductions']),sheet:'Client deductions',sourceUrl:\"https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6\",runId:String($execution.id),forceRead:false}}];"
+      },
+      "position": [
+        520,
+        240
+      ]
+    },
+    {
+      "id": "ef11613d-12bf-41a7-8fda-629da09dbb7b",
+      "name": "Read last successful sync",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $('Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        780,
+        240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "61721a74-d4b3-444f-880a-96e21a29c370",
+      "name": "Check for workbook changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('Identify and pin source').first().json;const states=$input.all().map(item=>item.json).filter(row=>row.source_key);if(states.length>1)throw Error('Duplicate source-state records require review');const state=states[0]||null;return [{json:{...context,state,changed:context.forceRead||!state||state.success_etag!==context.meta.eTag}}];"
+      },
+      "position": [
+        1040,
+        240
+      ]
+    },
+    {
+      "id": "3481e7ba-a7da-44a6-9d90-92e02685af22",
+      "name": "Workbook changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6e3e20c4-4dea-4d0a-bda5-31d2df4f3f70",
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1300,
+        240
+      ]
+    },
+    {
+      "id": "a44b022f-4add-4c25-a32f-4b7e9cac0267",
+      "name": "Read Client deductions rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('Identify and pin source').first().json.meta.id + \"/workbook/worksheets/Client%20deductions/usedRange(valuesOnly=true)\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        1560,
+        240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "69e32c98-ffcf-46fe-a4e5-2fd09f0399fc",
+      "name": "Recheck workbook version",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('Identify and pin source').first().json.meta.id + \"?$select=id,eTag,lastModifiedDateTime\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        1820,
+        240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "efd944ed-7c81-45ce-a6cd-6198a019a689",
+      "name": "Read existing staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "h0SWa4CEVecnCat7",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $('Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        2080,
+        240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e611ba8f-9992-489d-8973-07c3a8946776",
+      "name": "Build validated sync plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function planSync(meta,range,existing,config,runId){\n const sourceKey=JSON.stringify([meta.parentReference.driveId,meta.id,config.sheet]);\n const issues=[];\n const blocked=()=>({status:'VALIDATION_FAILED',sourceKey,sourceEtag:meta.eTag,sourceCount:0,inserted:0,updated:0,unchanged:0,rejected:issues.length,issues,changes:[],deleted:0,missingFromSource:0});\n if(!Array.isArray(range.values)||!Array.isArray(range.values[0])){issues.push({reason:'Missing header row'});return blocked();}\n const headers=range.values[0].map(value=>String(value??'').trim());\n const required=['AppsFlyer ID','Event Time','Event Name','Campaign','Country Code','Event Revenue','Event Revenue Currency','Event Revenue USD','Media Source'];\n for(const header of required)if(!headers.includes(header))issues.push({field:header,reason:'Required source column missing'});\n if(headers.some(header=>!header)||new Set(headers).size!==headers.length)issues.push({reason:'Blank or duplicate source headers'});\n const currentExisting=existing.filter(row=>row.source_key===sourceKey);\n if(new Set(currentExisting.map(row=>row.record_key)).size!==currentExisting.length)issues.push({reason:'Duplicate keys already exist in target table'});\n if(issues.length)return blocked();\n const changes=[];let inserted=0,updated=0,unchanged=0,sourceCount=0;\n const seen=new Set();\n for(let index=1;index<range.values.length;index++){\n  const values=range.values[index];if(values.every(value=>value===null||value===''||value===undefined))continue;\n  sourceCount++;\n  const sourceRow=(range.rowIndex||0)+index+1;\n  if(values.slice(headers.length).some(value=>value!==null&&value!=='')){issues.push({row:sourceRow,reason:'Populated values beyond known headers'});continue;}\n  const raw=Object.fromEntries(headers.map((header,column)=>[header,values[column]??null]));\n  for(const field of ['AppsFlyer ID','Event Time','Event Name','Campaign']){\n   if(raw[field]===null||!String(raw[field]).trim())issues.push({row:sourceRow,field,reason:'Missing event identity'});\n  }\n  if(typeof raw['AppsFlyer ID']==='number'&&!Number.isSafeInteger(raw['AppsFlyer ID']))issues.push({row:sourceRow,field:'AppsFlyer ID',reason:'Unsafe numeric identifier; keep IDs as text'});\n  for(const field of ['Event Revenue','Event Revenue USD']){\n   const value=raw[field];if(value!==null&&value!==''&&(typeof value!=='number'||!Number.isFinite(value)))issues.push({row:sourceRow,field,reason:'Expected a numeric amount or blank'});\n  }\n  if(raw['Event Revenue Currency']!==null&&raw['Event Revenue Currency']!==''&&!/^[A-Z]{3}$/.test(raw['Event Revenue Currency']))issues.push({row:sourceRow,field:'Event Revenue Currency',reason:'Expected three-letter currency code'});\n  const recordKey=JSON.stringify([sourceKey,raw['AppsFlyer ID'],raw['Event Time'],raw['Event Name'],raw.Campaign,raw['App ID']??null]);\n  if(seen.has(recordKey))issues.push({row:sourceRow,reason:'Duplicate event identity in source'});\n  seen.add(recordKey);\n  const fingerprint=JSON.stringify(Object.fromEntries(Object.entries(raw).sort(([left],[right])=>left.localeCompare(right))));\n  const previous=currentExisting.find(row=>row.record_key===recordKey);\n  if(previous?.row_fingerprint===fingerprint&&previous.source_row===sourceRow){unchanged++;continue;}\n  if(previous)updated++;else inserted++;\n  changes.push({record_key:recordKey,source_key:sourceKey,source_file:meta.name,source_sheet:config.sheet,\n   source_row:sourceRow,source_url:config.sourceUrl,source_etag:meta.eTag,\n   source_modified_at:meta.lastModifiedDateTime,appsflyer_id:String(raw['AppsFlyer ID']),event_time:String(raw['Event Time']),\n   event_name:String(raw['Event Name']),campaign:String(raw.Campaign),country_code:String(raw['Country Code']||''),\n   media_source:String(raw['Media Source']||''),event_revenue:raw['Event Revenue']===''?null:raw['Event Revenue'],\n   revenue_currency:String(raw['Event Revenue Currency']||''),event_revenue_usd:raw['Event Revenue USD']===''?null:raw['Event Revenue USD'],\n   app_id:String(raw['App ID']||''),platform:String(raw.Platform||''),deduction_status:String(raw.Status||''),deduction_reason:String(raw.Reason||''),\n   data_json:JSON.stringify(raw),row_fingerprint:fingerprint,sync_run_id:runId,last_synced_at:new Date().toISOString(),\n  });\n }\n if(issues.length)return {...blocked(),sourceCount};\n return {status:'READY',sourceKey,sourceEtag:meta.eTag,sourceCount,inserted,updated,unchanged,rejected:0,issues:[],changes,deleted:0,\n  missingFromSource:currentExisting.filter(row=>!seen.has(row.record_key)).length};\n}\nconst context=$('Identify and pin source').first().json;const after=$('Recheck workbook version').first().json;\nif(after.eTag!==context.meta.eTag)return [{json:{status:'SOURCE_CHANGED_DURING_READ',sourceKey:context.sourceKey,sourceEtag:context.meta.eTag,sourceCount:0,inserted:0,updated:0,unchanged:0,rejected:1,missingFromSource:0,issues:[{reason:'Workbook changed while reading. Retry; no rows written.'}],changes:[]}}];\nreturn [{json:planSync(context.meta,$('Read Client deductions rows').first().json,$input.all().map(item=>item.json).filter(row=>row.record_key),{sheet:context.sheet,sourceUrl:context.sourceUrl},context.runId)}];"
+      },
+      "position": [
+        2340,
+        240
+      ]
+    },
+    {
+      "id": "e639c303-39b3-4d61-b909-b5b2ce2accf5",
+      "name": "Batch valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "baa7f19f-4505-412b-a371-7ea945656ddd",
+              "leftValue": "={{ $json.status === \"READY\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2600,
+        240
+      ]
+    },
+    {
+      "id": "9fa2f98b-f2c0-4093-b384-e680bf0ff3e0",
+      "name": "Rows need inserting or updating?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6266eeae-ff1b-4312-b23f-ce5a53bf2f1c",
+              "leftValue": "={{ $json.changes.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2860,
+        240
+      ]
+    },
+    {
+      "id": "6f0add6d-8d1e-4171-92be-34e264d58a7e",
+      "name": "Prepare changed event rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.first().json.changes.map(json=>({json}));"
+      },
+      "position": [
+        3120,
+        240
+      ]
+    },
+    {
+      "id": "35e593d0-c4e1-41f3-b969-762e2d06aee4",
+      "name": "Upsert staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "h0SWa4CEVecnCat7",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "record_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.record_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_file",
+              "displayName": "source_file",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_sheet",
+              "displayName": "source_sheet",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "appsflyer_id",
+              "displayName": "appsflyer_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_time",
+              "displayName": "event_time",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_name",
+              "displayName": "event_name",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "campaign",
+              "displayName": "campaign",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "country_code",
+              "displayName": "country_code",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "media_source",
+              "displayName": "media_source",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "revenue_currency",
+              "displayName": "revenue_currency",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "app_id",
+              "displayName": "app_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "deduction_status",
+              "displayName": "deduction_status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "deduction_reason",
+              "displayName": "deduction_reason",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "data_json",
+              "displayName": "data_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "row_fingerprint",
+              "displayName": "row_fingerprint",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sync_run_id",
+              "displayName": "sync_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_synced_at",
+              "displayName": "last_synced_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_row",
+              "displayName": "source_row",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_revenue",
+              "displayName": "event_revenue",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_revenue_usd",
+              "displayName": "event_revenue_usd",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        3380,
+        240
+      ]
+    },
+    {
+      "id": "6df247dc-5e2f-4720-9ad3-c90e76269261",
+      "name": "Prepare successful sync state",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('Identify and pin source').first().json;const plan=$('Build validated sync plan').first().json;return [{json:{source_key:context.sourceKey,success_etag:context.meta.eTag,source_modified_at:context.meta.lastModifiedDateTime,last_success_at:new Date().toISOString(),last_run_id:context.runId,source_count:plan.sourceCount,missing_from_source:plan.missingFromSource}}];"
+      },
+      "position": [
+        3640,
+        240
+      ]
+    },
+    {
+      "id": "03e4e1b5-61bc-4d28-b4ac-88fa0126a9fc",
+      "name": "Commit successful source version",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.source_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "success_etag",
+              "displayName": "success_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_success_at",
+              "displayName": "last_success_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_run_id",
+              "displayName": "last_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_from_source",
+              "displayName": "missing_from_source",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        3900,
+        240
+      ]
+    },
+    {
+      "id": "133c9d2f-89e4-41e9-ab23-efff2a7c92a5",
+      "name": "Prepare sync result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const plan=$('Build validated sync plan').first().json;const context=$('Identify and pin source').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:plan.status==='READY'?(plan.missingFromSource>0?'SYNCED_REVIEW_REQUIRED':'SYNCED'):plan.status,source_etag:context.meta.eTag,inserted_count:plan.inserted,updated_count:plan.updated,unchanged_count:plan.unchanged,source_count:plan.sourceCount,rejected_count:plan.rejected,missing_count:plan.missingFromSource||0,issues_json:JSON.stringify(plan.issues),finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "position": [
+        4160,
+        240
+      ]
+    },
+    {
+      "id": "a427359a-0077-4b7e-b361-787ee2e5fec4",
+      "name": "Prepare unchanged result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('Check for workbook changes').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:'UNCHANGED',source_etag:context.meta.eTag,inserted_count:0,updated_count:0,unchanged_count:context.state?.source_count||0,source_count:context.state?.source_count||0,rejected_count:0,missing_count:context.state?.missing_from_source||0,issues_json:'[]',finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "position": [
+        3900,
+        620
+      ]
+    },
+    {
+      "id": "275a5fc6-d3f7-4ac7-86cf-a7fa3bf5bb14",
+      "name": "Save sync run summary",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mClHHR0iSzP0T6Nc",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "run_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.run_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "issues_json",
+              "displayName": "issues_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "inserted_count",
+              "displayName": "inserted_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_count",
+              "displayName": "updated_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "unchanged_count",
+              "displayName": "unchanged_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rejected_count",
+              "displayName": "rejected_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_count",
+              "displayName": "missing_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        4420,
+        240
+      ]
+    },
+    {
+      "id": "2ffb2555-9d39-45bd-88cb-db9cb8eef512",
+      "name": "Show sync outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.all().map(item=>({json:{...item.json,sourceEdited:false,recordsDeleted:0,scheduleEnabled:false,nextStep:'Inspect the staging Data Table. Edit a non-key field in Excel, save, then run Sync now again to test an update.'}}));"
+      },
+      "position": [
+        4680,
+        240
+      ]
+    },
+    {
+      "id": "1fe03faa-5899-4482-9c3f-acdd982abcf6",
+      "name": "Pilot scope and operating notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "width": 1500,
+        "height": 300,
+        "color": 5,
+        "content": "## All four workbook sheets → separate staging tables\nClient deductions: individual events, keyed by composite event identity.\nAll delivery: daily delivery rows. UA Fraud and CTV Fraud: summary report rows.\nEach sheet has its own checkpoint; all use the shared sync-state/run tables. The four lanes run sequentially. Invalid source batches are logged; check the final per-sheet summary.\n\nAdditional three tables use source worksheet row numbers as staging identity. Sorting/inserting rows updates those slots; these are not immutable event IDs. Missing tail rows are retained and flagged. Raw multi-row headers and all cells are preserved in data_json. Duplicate source labels have numeric suffixes. Hash-only dates are retained and flagged, not guessed. Do not sum these different reports as if they were the same dataset.\n\nWorkbook read-only; no deletions. Run one sync at a time. Manual pilot: 15-minute schedule DISABLED and workflow unpublished."
+      },
+      "position": [
+        0,
+        -180
+      ]
+    },
+    {
+      "id": "d910c610-9d21-43e0-af2d-550bad7a1fc9",
+      "name": "All delivery — Resolve SharePoint workbook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/shares/u!aHR0cHM6Ly90cmFkZWRvdWJsZXJncm91cC5zaGFyZXBvaW50LmNvbS86eDovcy9URF9BcHAvSVFBSGlWM3NacTJqUzZzSGotTmxDenFJQVROU0VKcXNudFhyazU3OUhOaVJjYWc_ZT1wU0FBWTY/driveItem?$select=id,name,parentReference,eTag,lastModifiedDateTime,webUrl,size",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        260,
+        1240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "0f2e37d0-fe35-4e60-a190-1d6ccfdbf178",
+      "name": "All delivery — Identify and pin source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const meta=$input.first().json;if(meta.id!==\"01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI\"||meta.parentReference?.driveId!==\"b!H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx\")throw Error('Sharing link resolves to an unexpected workbook');if(!meta.eTag)throw Error('Source eTag missing');return [{json:{meta,sourceKey:JSON.stringify([meta.parentReference.driveId,meta.id,\"All delivery\"]),sheet:\"All delivery\",sourceUrl:\"https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6\",runId:String($execution.id)+\":\"+\"All delivery\",forceRead:false}}];"
+      },
+      "position": [
+        520,
+        1240
+      ]
+    },
+    {
+      "id": "4c7e2e96-23cf-4320-9184-c71a91c42093",
+      "name": "All delivery — Read last successful sync",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $('All delivery — Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        780,
+        1240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "9829ddde-ad4b-4c46-86c0-60442c1f3b32",
+      "name": "All delivery — Check for workbook changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('All delivery — Identify and pin source').first().json;const states=$input.all().map(item=>item.json).filter(row=>row.source_key);if(states.length>1)throw Error('Duplicate source-state records require review');const state=states[0]||null;return [{json:{...context,state,changed:context.forceRead||!state||state.success_etag!==context.meta.eTag}}];"
+      },
+      "position": [
+        1040,
+        1240
+      ]
+    },
+    {
+      "id": "f7a466df-d998-4ccf-9f31-c03885d8d36a",
+      "name": "All delivery — Workbook changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6e3e20c4-4dea-4d0a-bda5-31d2df4f3f70",
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1300,
+        1240
+      ]
+    },
+    {
+      "id": "974dcde3-0173-4fcd-8095-8711b61f3773",
+      "name": "All delivery — Read All delivery rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('All delivery — Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('All delivery — Identify and pin source').first().json.meta.id + \"/workbook/worksheets/All%20delivery/usedRange(valuesOnly=true)\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        1560,
+        1240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "cb35e6ca-21c9-4dae-be4e-7e523b2535ab",
+      "name": "All delivery — Recheck workbook version",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('All delivery — Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('All delivery — Identify and pin source').first().json.meta.id + \"?$select=id,eTag,lastModifiedDateTime\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        1820,
+        1240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "fa218bc8-fa19-479a-a7d3-99e2cd7e80d6",
+      "name": "All delivery — Read existing staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "toc18ZVeryBWANYp",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $('All delivery — Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        2080,
+        1240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "229344f4-ab89-4aa3-8120-9f9fc81a3109",
+      "name": "All delivery — Build validated sync plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function planSheetSync(meta,range,existing,config,runId){\n const sourceKey=JSON.stringify([meta.parentReference.driveId,meta.id,config.sheet]);\n const issues=[],changes=[];let inserted=0,updated=0,unchanged=0,sourceCount=0,displayErrors=0;\n const blocked=()=>({status:'VALIDATION_FAILED',sourceKey,sourceEtag:meta.eTag,sourceCount,inserted:0,updated:0,unchanged:0,rejected:issues.length,missingFromSource:0,changes:[],issues,deleted:0});\n if(!Array.isArray(range.values)||JSON.stringify(range.values.slice(0,config.headerRow+1))!==JSON.stringify(config.headerRows)){\n  issues.push({reason:'Worksheet headers changed; review column mapping before importing'});return blocked();\n }\n const previous=new Map();\n for(const row of existing.filter(r=>r.source_key===sourceKey)){\n  if(previous.has(row.record_key))issues.push({reason:'Duplicate target row keys'});\n  previous.set(row.record_key,row);\n }\n if(issues.length)return blocked();\n const seen=new Set();\n for(let i=config.headerRow+1;i<range.values.length;i++){\n  const values=range.values[i];if(values.every(v=>v===null||v===undefined||v===''))continue;\n  sourceCount++;const sourceRow=(range.rowIndex||0)+i+1;\n  if(values.slice(config.columns.length).some(v=>v!==null&&v!==undefined&&v!==''))issues.push({row:sourceRow,reason:'Unexpected extra populated columns'});\n  const recordKey=JSON.stringify([sourceKey,sourceRow]);seen.add(recordKey);\n  const raw={headers:config.headerRows,values};\n  const fingerprint=JSON.stringify(raw);const old=previous.get(recordKey);\n  if(values.some(v=>typeof v==='string'&&/^#+$/.test(v)))displayErrors++;\n  const fields={};\n  for(const column of config.columns){\n   const v=values[column.index]??null;\n   if(v!==null&&v!==''&&column.type!=='string'&&typeof v!==column.type)issues.push({row:sourceRow,field:column.label,reason:'Column value type changed; review source'});\n   fields[column.name]=v===null||v===''?null:column.type==='string'?String(v):v;\n  }\n  if(old?.row_fingerprint===fingerprint){unchanged++;continue;}\n  if(old)updated++;else inserted++;\n  changes.push({...fields,record_key:recordKey,source_key:sourceKey,source_file:meta.name,source_sheet:config.sheet,source_row:sourceRow,\n   source_url:config.sourceUrl,source_etag:meta.eTag,source_modified_at:meta.lastModifiedDateTime,\n   data_json:JSON.stringify(raw),row_fingerprint:fingerprint,sync_run_id:runId,last_synced_at:new Date().toISOString()});\n }\n if(issues.length)return blocked();\n if(displayErrors)issues.push({reason:'Source contains hash-only displayed values; retained without guessing',affectedRows:displayErrors});\n return {status:'READY',sourceKey,sourceEtag:meta.eTag,sourceCount,inserted,updated,unchanged,rejected:0,missingFromSource:[...previous.keys()].filter(k=>!seen.has(k)).length,changes,issues,deleted:0};\n}\nconst context=$('All delivery — Identify and pin source').first().json;const after=$('All delivery — Recheck workbook version').first().json;\nif(after.eTag!==context.meta.eTag)return [{json:{status:'SOURCE_CHANGED_DURING_READ',sourceCount:0,inserted:0,updated:0,unchanged:0,rejected:1,missingFromSource:0,issues:[{reason:'Workbook changed while reading; retry'}],changes:[]}}];\nreturn [{json:planSheetSync(context.meta,$('All delivery — Read All delivery rows').first().json,$input.all().map(i=>i.json).filter(r=>r.record_key),{\"sheet\":\"All delivery\",\"headerRow\":0,\"columns\":[{\"name\":\"date\",\"type\":\"string\",\"label\":\"Date\",\"index\":0},{\"name\":\"country\",\"type\":\"string\",\"label\":\"Country\",\"index\":1},{\"name\":\"agency_pmd_af_prt\",\"type\":\"string\",\"label\":\"Agency/PMD (af_prt)\",\"index\":2},{\"name\":\"media_source_pid\",\"type\":\"string\",\"label\":\"Media Source (pid)\",\"index\":3},{\"name\":\"campaign_c\",\"type\":\"string\",\"label\":\"Campaign (c)\",\"index\":4},{\"name\":\"impressions\",\"type\":\"string\",\"label\":\"Impressions\",\"index\":5},{\"name\":\"clicks\",\"type\":\"string\",\"label\":\"Clicks\",\"index\":6},{\"name\":\"ctr\",\"type\":\"string\",\"label\":\"CTR\",\"index\":7},{\"name\":\"installs\",\"type\":\"number\",\"label\":\"Installs\",\"index\":8},{\"name\":\"conversion_rate\",\"type\":\"string\",\"label\":\"Conversion Rate\",\"index\":9},{\"name\":\"sessions\",\"type\":\"number\",\"label\":\"Sessions\",\"index\":10},{\"name\":\"loyal_users\",\"type\":\"number\",\"label\":\"Loyal Users\",\"index\":11},{\"name\":\"purchase_ftu_unique_users\",\"type\":\"number\",\"label\":\"purchase_ftu (Unique users)\",\"index\":12},{\"name\":\"geo_check\",\"type\":\"string\",\"label\":\"GEO check\",\"index\":13},{\"name\":\"campaign_name_check\",\"type\":\"string\",\"label\":\"Campaign name check\",\"index\":14},{\"name\":\"bilable\",\"type\":\"boolean\",\"label\":\"Bilable?\",\"index\":15}],\"sourceUrl\":\"https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6\",\"headerRows\":[[\"Date\",\"Country\",\"Agency/PMD (af_prt)\",\"Media Source (pid)\",\"Campaign (c)\",\"Impressions\",\"Clicks\",\"CTR\",\"Installs\",\"Conversion Rate\",\"Sessions\",\"Loyal Users\",\"purchase_ftu (Unique users)\",\"GEO check\",\"Campaign name check\",\"Bilable?\"]],\"table\":{\"id\":\"toc18ZVeryBWANYp\",\"name\":\"appiness_sync_all_delivery\",\"projectId\":\"IqHIsdVXEkPdOvJ4\",\"columns\":[{\"name\":\"date\",\"type\":\"string\"},{\"name\":\"country\",\"type\":\"string\"},{\"name\":\"agency_pmd_af_prt\",\"type\":\"string\"},{\"name\":\"media_source_pid\",\"type\":\"string\"},{\"name\":\"campaign_c\",\"type\":\"string\"},{\"name\":\"impressions\",\"type\":\"string\"},{\"name\":\"clicks\",\"type\":\"string\"},{\"name\":\"ctr\",\"type\":\"string\"},{\"name\":\"installs\",\"type\":\"number\"},{\"name\":\"conversion_rate\",\"type\":\"string\"},{\"name\":\"sessions\",\"type\":\"number\"},{\"name\":\"loyal_users\",\"type\":\"number\"},{\"name\":\"purchase_ftu_unique_users\",\"type\":\"number\"},{\"name\":\"geo_check\",\"type\":\"string\"},{\"name\":\"campaign_name_check\",\"type\":\"string\"},{\"name\":\"bilable\",\"type\":\"boolean\"},{\"name\":\"record_key\",\"type\":\"string\"},{\"name\":\"source_key\",\"type\":\"string\"},{\"name\":\"source_file\",\"type\":\"string\"},{\"name\":\"source_sheet\",\"type\":\"string\"},{\"name\":\"source_url\",\"type\":\"string\"},{\"name\":\"source_etag\",\"type\":\"string\"},{\"name\":\"source_modified_at\",\"type\":\"string\"},{\"name\":\"data_json\",\"type\":\"string\"},{\"name\":\"row_fingerprint\",\"type\":\"string\"},{\"name\":\"sync_run_id\",\"type\":\"string\"},{\"name\":\"last_synced_at\",\"type\":\"string\"},{\"name\":\"source_row\",\"type\":\"number\"}]}},context.runId)}];"
+      },
+      "position": [
+        2340,
+        1240
+      ]
+    },
+    {
+      "id": "6dd48f0b-72f8-44bd-8d8c-f39069f6b996",
+      "name": "All delivery — Batch valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "baa7f19f-4505-412b-a371-7ea945656ddd",
+              "leftValue": "={{ $json.status === \"READY\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2600,
+        1240
+      ]
+    },
+    {
+      "id": "03a4b113-e5fc-44e4-b17d-1aa12322af3c",
+      "name": "All delivery — Rows need inserting or updating?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6266eeae-ff1b-4312-b23f-ce5a53bf2f1c",
+              "leftValue": "={{ $json.changes.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2860,
+        1240
+      ]
+    },
+    {
+      "id": "84c02ca1-0db7-4f55-90f6-a3efa9cc1349",
+      "name": "All delivery — Prepare changed event rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.first().json.changes.map(json=>({json}));"
+      },
+      "position": [
+        3120,
+        1240
+      ]
+    },
+    {
+      "id": "9282b8e2-cfbd-41f6-a581-29572a3e68f3",
+      "name": "All delivery — Upsert staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "toc18ZVeryBWANYp",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "record_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.record_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "agency_pmd_af_prt",
+              "displayName": "agency_pmd_af_prt",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "media_source_pid",
+              "displayName": "media_source_pid",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "campaign_c",
+              "displayName": "campaign_c",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "impressions",
+              "displayName": "impressions",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "clicks",
+              "displayName": "clicks",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ctr",
+              "displayName": "ctr",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "installs",
+              "displayName": "installs",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conversion_rate",
+              "displayName": "conversion_rate",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sessions",
+              "displayName": "sessions",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "loyal_users",
+              "displayName": "loyal_users",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "purchase_ftu_unique_users",
+              "displayName": "purchase_ftu_unique_users",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "geo_check",
+              "displayName": "geo_check",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "campaign_name_check",
+              "displayName": "campaign_name_check",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "bilable",
+              "displayName": "bilable",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_file",
+              "displayName": "source_file",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_sheet",
+              "displayName": "source_sheet",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "data_json",
+              "displayName": "data_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "row_fingerprint",
+              "displayName": "row_fingerprint",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sync_run_id",
+              "displayName": "sync_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_synced_at",
+              "displayName": "last_synced_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_row",
+              "displayName": "source_row",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        3380,
+        1240
+      ]
+    },
+    {
+      "id": "d6e733eb-732a-440c-a8fe-0d3f1593c2bd",
+      "name": "All delivery — Prepare successful sync state",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('All delivery — Identify and pin source').first().json;const plan=$('All delivery — Build validated sync plan').first().json;return [{json:{source_key:context.sourceKey,success_etag:context.meta.eTag,source_modified_at:context.meta.lastModifiedDateTime,last_success_at:new Date().toISOString(),last_run_id:context.runId,source_count:plan.sourceCount,missing_from_source:plan.missingFromSource}}];"
+      },
+      "position": [
+        3640,
+        1240
+      ]
+    },
+    {
+      "id": "e54177a4-7c93-480c-b1ef-05a93e33a8eb",
+      "name": "All delivery — Commit successful source version",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.source_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "success_etag",
+              "displayName": "success_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_success_at",
+              "displayName": "last_success_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_run_id",
+              "displayName": "last_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_from_source",
+              "displayName": "missing_from_source",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        3900,
+        1240
+      ]
+    },
+    {
+      "id": "b01cb94b-dae9-4e2f-b042-b27c12d3a705",
+      "name": "All delivery — Prepare sync result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const plan=$('All delivery — Build validated sync plan').first().json;const context=$('All delivery — Identify and pin source').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:plan.status==='READY'?((plan.missingFromSource>0||plan.issues.length>0)?'SYNCED_REVIEW_REQUIRED':'SYNCED'):plan.status,source_etag:context.meta.eTag,inserted_count:plan.inserted,updated_count:plan.updated,unchanged_count:plan.unchanged,source_count:plan.sourceCount,rejected_count:plan.rejected,missing_count:plan.missingFromSource||0,issues_json:JSON.stringify(plan.issues),finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "position": [
+        4160,
+        1240
+      ]
+    },
+    {
+      "id": "7b81d8f3-7152-4ab3-a246-6147eda1afd5",
+      "name": "All delivery — Prepare unchanged result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('All delivery — Check for workbook changes').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:'UNCHANGED',source_etag:context.meta.eTag,inserted_count:0,updated_count:0,unchanged_count:context.state?.source_count||0,source_count:context.state?.source_count||0,rejected_count:0,missing_count:context.state?.missing_from_source||0,issues_json:'[]',finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "position": [
+        3900,
+        1620
+      ]
+    },
+    {
+      "id": "fbb139d0-1a17-4678-b2eb-eda0fd5febb7",
+      "name": "All delivery — Save sync run summary",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mClHHR0iSzP0T6Nc",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "run_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.run_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "issues_json",
+              "displayName": "issues_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "inserted_count",
+              "displayName": "inserted_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_count",
+              "displayName": "updated_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "unchanged_count",
+              "displayName": "unchanged_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rejected_count",
+              "displayName": "rejected_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_count",
+              "displayName": "missing_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        4420,
+        1240
+      ]
+    },
+    {
+      "id": "7bc817c2-ba4a-4610-9170-236050e245e2",
+      "name": "All delivery — Show sync outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.all().map(item=>({json:{...item.json,sourceEdited:false,recordsDeleted:0,scheduleEnabled:false,nextStep:'Inspect the staging Data Table. Edit a non-key field in Excel, save, then run Sync now again to test an update.'}}));"
+      },
+      "position": [
+        4680,
+        1240
+      ]
+    },
+    {
+      "id": "6dfa6ff1-ccaf-4fea-a562-bc0f802c5b7b",
+      "name": "UA Fraud — Resolve SharePoint workbook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/shares/u!aHR0cHM6Ly90cmFkZWRvdWJsZXJncm91cC5zaGFyZXBvaW50LmNvbS86eDovcy9URF9BcHAvSVFBSGlWM3NacTJqUzZzSGotTmxDenFJQVROU0VKcXNudFhyazU3OUhOaVJjYWc_ZT1wU0FBWTY/driveItem?$select=id,name,parentReference,eTag,lastModifiedDateTime,webUrl,size",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        260,
+        2240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "0aacf9c4-636d-4693-b79c-01432eaf97b8",
+      "name": "UA Fraud — Identify and pin source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const meta=$input.first().json;if(meta.id!==\"01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI\"||meta.parentReference?.driveId!==\"b!H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx\")throw Error('Sharing link resolves to an unexpected workbook');if(!meta.eTag)throw Error('Source eTag missing');return [{json:{meta,sourceKey:JSON.stringify([meta.parentReference.driveId,meta.id,\"UA Fraud\"]),sheet:\"UA Fraud\",sourceUrl:\"https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6\",runId:String($execution.id)+\":\"+\"UA Fraud\",forceRead:false}}];"
+      },
+      "position": [
+        520,
+        2240
+      ]
+    },
+    {
+      "id": "80e38c56-99c3-42b9-baea-370a714202ff",
+      "name": "UA Fraud — Read last successful sync",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $('UA Fraud — Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        780,
+        2240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "46be4785-292e-48a9-8de4-d3939f3b2b4f",
+      "name": "UA Fraud — Check for workbook changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('UA Fraud — Identify and pin source').first().json;const states=$input.all().map(item=>item.json).filter(row=>row.source_key);if(states.length>1)throw Error('Duplicate source-state records require review');const state=states[0]||null;return [{json:{...context,state,changed:context.forceRead||!state||state.success_etag!==context.meta.eTag}}];"
+      },
+      "position": [
+        1040,
+        2240
+      ]
+    },
+    {
+      "id": "9ca439f6-1356-4186-a865-35cd95687ef4",
+      "name": "UA Fraud — Workbook changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6e3e20c4-4dea-4d0a-bda5-31d2df4f3f70",
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1300,
+        2240
+      ]
+    },
+    {
+      "id": "597bcd3e-36fc-45b0-94e1-06593f202a66",
+      "name": "UA Fraud — Read UA Fraud rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('UA Fraud — Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('UA Fraud — Identify and pin source').first().json.meta.id + \"/workbook/worksheets/UA%20Fraud/usedRange(valuesOnly=true)\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        1560,
+        2240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "135e6f92-e49e-41b2-84a8-01cbbdd36190",
+      "name": "UA Fraud — Recheck workbook version",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('UA Fraud — Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('UA Fraud — Identify and pin source').first().json.meta.id + \"?$select=id,eTag,lastModifiedDateTime\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        1820,
+        2240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "db16b2a2-1b8c-4eea-8fa3-0564485c862c",
+      "name": "UA Fraud — Read existing staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "rODtyKirUa2ucHxp",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $('UA Fraud — Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        2080,
+        2240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "7960c01b-6260-4eb2-8349-c5bdaa3b2b0d",
+      "name": "UA Fraud — Build validated sync plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function planSheetSync(meta,range,existing,config,runId){\n const sourceKey=JSON.stringify([meta.parentReference.driveId,meta.id,config.sheet]);\n const issues=[],changes=[];let inserted=0,updated=0,unchanged=0,sourceCount=0,displayErrors=0;\n const blocked=()=>({status:'VALIDATION_FAILED',sourceKey,sourceEtag:meta.eTag,sourceCount,inserted:0,updated:0,unchanged:0,rejected:issues.length,missingFromSource:0,changes:[],issues,deleted:0});\n if(!Array.isArray(range.values)||JSON.stringify(range.values.slice(0,config.headerRow+1))!==JSON.stringify(config.headerRows)){\n  issues.push({reason:'Worksheet headers changed; review column mapping before importing'});return blocked();\n }\n const previous=new Map();\n for(const row of existing.filter(r=>r.source_key===sourceKey)){\n  if(previous.has(row.record_key))issues.push({reason:'Duplicate target row keys'});\n  previous.set(row.record_key,row);\n }\n if(issues.length)return blocked();\n const seen=new Set();\n for(let i=config.headerRow+1;i<range.values.length;i++){\n  const values=range.values[i];if(values.every(v=>v===null||v===undefined||v===''))continue;\n  sourceCount++;const sourceRow=(range.rowIndex||0)+i+1;\n  if(values.slice(config.columns.length).some(v=>v!==null&&v!==undefined&&v!==''))issues.push({row:sourceRow,reason:'Unexpected extra populated columns'});\n  const recordKey=JSON.stringify([sourceKey,sourceRow]);seen.add(recordKey);\n  const raw={headers:config.headerRows,values};\n  const fingerprint=JSON.stringify(raw);const old=previous.get(recordKey);\n  if(values.some(v=>typeof v==='string'&&/^#+$/.test(v)))displayErrors++;\n  const fields={};\n  for(const column of config.columns){\n   const v=values[column.index]??null;\n   if(v!==null&&v!==''&&column.type!=='string'&&typeof v!==column.type)issues.push({row:sourceRow,field:column.label,reason:'Column value type changed; review source'});\n   fields[column.name]=v===null||v===''?null:column.type==='string'?String(v):v;\n  }\n  if(old?.row_fingerprint===fingerprint){unchanged++;continue;}\n  if(old)updated++;else inserted++;\n  changes.push({...fields,record_key:recordKey,source_key:sourceKey,source_file:meta.name,source_sheet:config.sheet,source_row:sourceRow,\n   source_url:config.sourceUrl,source_etag:meta.eTag,source_modified_at:meta.lastModifiedDateTime,\n   data_json:JSON.stringify(raw),row_fingerprint:fingerprint,sync_run_id:runId,last_synced_at:new Date().toISOString()});\n }\n if(issues.length)return blocked();\n if(displayErrors)issues.push({reason:'Source contains hash-only displayed values; retained without guessing',affectedRows:displayErrors});\n return {status:'READY',sourceKey,sourceEtag:meta.eTag,sourceCount,inserted,updated,unchanged,rejected:0,missingFromSource:[...previous.keys()].filter(k=>!seen.has(k)).length,changes,issues,deleted:0};\n}\nconst context=$('UA Fraud — Identify and pin source').first().json;const after=$('UA Fraud — Recheck workbook version').first().json;\nif(after.eTag!==context.meta.eTag)return [{json:{status:'SOURCE_CHANGED_DURING_READ',sourceCount:0,inserted:0,updated:0,unchanged:0,rejected:1,missingFromSource:0,issues:[{reason:'Workbook changed while reading; retry'}],changes:[]}}];\nreturn [{json:planSheetSync(context.meta,$('UA Fraud — Read UA Fraud rows').first().json,$input.all().map(i=>i.json).filter(r=>r.record_key),{\"sheet\":\"UA Fraud\",\"headerRow\":1,\"columns\":[{\"name\":\"partner\",\"type\":\"string\",\"label\":\"partner\",\"index\":0},{\"name\":\"media_source\",\"type\":\"string\",\"label\":\"Media source\",\"index\":1},{\"name\":\"country\",\"type\":\"string\",\"label\":\"Country\",\"index\":2},{\"name\":\"total_fraudulent_iae\",\"type\":\"number\",\"label\":\"Total fraudulent IAE\",\"index\":3},{\"name\":\"fraud_trend\",\"type\":\"string\",\"label\":\"Fraud trend\",\"index\":4},{\"name\":\"fraudulent_events\",\"type\":\"number\",\"label\":\"Fraudulent events %\",\"index\":5},{\"name\":\"fake_iae\",\"type\":\"number\",\"label\":\"Fake IAE\",\"index\":6},{\"name\":\"fake_installs\",\"type\":\"number\",\"label\":\"Fake installs\",\"index\":7},{\"name\":\"post_attribution_fake_installs\",\"type\":\"number\",\"label\":\"Post-attribution fake installs\",\"index\":8},{\"name\":\"corrected_to_organic\",\"type\":\"number\",\"label\":\"Corrected to organic\",\"index\":9},{\"name\":\"corrected_to_non_organic_source\",\"type\":\"number\",\"label\":\"Corrected to non-organic source\",\"index\":10},{\"name\":\"fake_installs_2\",\"type\":\"number\",\"label\":\"Fake installs\",\"index\":11},{\"name\":\"hijacked_installs\",\"type\":\"number\",\"label\":\"Hijacked installs\",\"index\":12},{\"name\":\"blocked_installs\",\"type\":\"number\",\"label\":\"Blocked installs\",\"index\":13},{\"name\":\"blocked_iae\",\"type\":\"number\",\"label\":\"Blocked IAE\",\"index\":14},{\"name\":\"corrected_to_organic_2\",\"type\":\"number\",\"label\":\"Corrected to organic\",\"index\":15},{\"name\":\"corrected_to_non_organic_source_2\",\"type\":\"number\",\"label\":\"Corrected to non-organic source\",\"index\":16},{\"name\":\"corrected_to_non_organic_source_3\",\"type\":\"number\",\"label\":\"Corrected to non-organic source\",\"index\":17}],\"sourceUrl\":\"https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6\",\"headerRows\":[[\"\",\"\",\"\",\"\",\"\",\"\",\"Fake IAE real-time blocks\\n        \",\"\",\"\",\"Saved from hijacking in real-time\\n        \",\"\",\"Post-attribution IAE fraud\",\"\",\"Validation rules IAE blocks\\n        \",\"\",\"\",\"\",\"\"],[\"partner\",\"Media source\",\"Country\",\"Total fraudulent IAE\\n        \",\"Fraud trend\\n        \",\"Fraudulent events %\",\"Fake IAE\",\"Fake installs\",\"Post-attribution fake installs\",\"Corrected to organic\",\"Corrected to non-organic source\",\"Fake installs\\n        \",\"Hijacked installs\\n        \",\"Blocked installs\",\"Blocked IAE\",\"Corrected to organic\",\"Corrected to non-organic source\",\"Corrected to non-organic source\"]],\"table\":{\"id\":\"rODtyKirUa2ucHxp\",\"name\":\"appiness_sync_ua_fraud\",\"projectId\":\"IqHIsdVXEkPdOvJ4\",\"columns\":[{\"name\":\"partner\",\"type\":\"string\"},{\"name\":\"media_source\",\"type\":\"string\"},{\"name\":\"country\",\"type\":\"string\"},{\"name\":\"total_fraudulent_iae\",\"type\":\"number\"},{\"name\":\"fraud_trend\",\"type\":\"string\"},{\"name\":\"fraudulent_events\",\"type\":\"number\"},{\"name\":\"fake_iae\",\"type\":\"number\"},{\"name\":\"fake_installs\",\"type\":\"number\"},{\"name\":\"post_attribution_fake_installs\",\"type\":\"number\"},{\"name\":\"corrected_to_organic\",\"type\":\"number\"},{\"name\":\"corrected_to_non_organic_source\",\"type\":\"number\"},{\"name\":\"fake_installs_2\",\"type\":\"number\"},{\"name\":\"hijacked_installs\",\"type\":\"number\"},{\"name\":\"blocked_installs\",\"type\":\"number\"},{\"name\":\"blocked_iae\",\"type\":\"number\"},{\"name\":\"corrected_to_organic_2\",\"type\":\"number\"},{\"name\":\"corrected_to_non_organic_source_2\",\"type\":\"number\"},{\"name\":\"corrected_to_non_organic_source_3\",\"type\":\"number\"},{\"name\":\"record_key\",\"type\":\"string\"},{\"name\":\"source_key\",\"type\":\"string\"},{\"name\":\"source_file\",\"type\":\"string\"},{\"name\":\"source_sheet\",\"type\":\"string\"},{\"name\":\"source_url\",\"type\":\"string\"},{\"name\":\"source_etag\",\"type\":\"string\"},{\"name\":\"source_modified_at\",\"type\":\"string\"},{\"name\":\"data_json\",\"type\":\"string\"},{\"name\":\"row_fingerprint\",\"type\":\"string\"},{\"name\":\"sync_run_id\",\"type\":\"string\"},{\"name\":\"last_synced_at\",\"type\":\"string\"},{\"name\":\"source_row\",\"type\":\"number\"}]}},context.runId)}];"
+      },
+      "position": [
+        2340,
+        2240
+      ]
+    },
+    {
+      "id": "c56b4499-cb08-43eb-988e-0af1db903b1c",
+      "name": "UA Fraud — Batch valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "baa7f19f-4505-412b-a371-7ea945656ddd",
+              "leftValue": "={{ $json.status === \"READY\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2600,
+        2240
+      ]
+    },
+    {
+      "id": "6d07e924-adc7-4486-b4de-ea0150aad829",
+      "name": "UA Fraud — Rows need inserting or updating?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6266eeae-ff1b-4312-b23f-ce5a53bf2f1c",
+              "leftValue": "={{ $json.changes.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2860,
+        2240
+      ]
+    },
+    {
+      "id": "ded0809e-53d5-4c9b-82f8-5b8476edf8d9",
+      "name": "UA Fraud — Prepare changed event rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.first().json.changes.map(json=>({json}));"
+      },
+      "position": [
+        3120,
+        2240
+      ]
+    },
+    {
+      "id": "ff735546-8cb1-460d-b1c1-e683d09ac740",
+      "name": "UA Fraud — Upsert staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "rODtyKirUa2ucHxp",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "record_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.record_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "partner",
+              "displayName": "partner",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "media_source",
+              "displayName": "media_source",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_fraudulent_iae",
+              "displayName": "total_fraudulent_iae",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fraud_trend",
+              "displayName": "fraud_trend",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fraudulent_events",
+              "displayName": "fraudulent_events",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fake_iae",
+              "displayName": "fake_iae",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fake_installs",
+              "displayName": "fake_installs",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "post_attribution_fake_installs",
+              "displayName": "post_attribution_fake_installs",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "corrected_to_organic",
+              "displayName": "corrected_to_organic",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "corrected_to_non_organic_source",
+              "displayName": "corrected_to_non_organic_source",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fake_installs_2",
+              "displayName": "fake_installs_2",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hijacked_installs",
+              "displayName": "hijacked_installs",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "blocked_installs",
+              "displayName": "blocked_installs",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "blocked_iae",
+              "displayName": "blocked_iae",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "corrected_to_organic_2",
+              "displayName": "corrected_to_organic_2",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "corrected_to_non_organic_source_2",
+              "displayName": "corrected_to_non_organic_source_2",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "corrected_to_non_organic_source_3",
+              "displayName": "corrected_to_non_organic_source_3",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_file",
+              "displayName": "source_file",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_sheet",
+              "displayName": "source_sheet",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "data_json",
+              "displayName": "data_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "row_fingerprint",
+              "displayName": "row_fingerprint",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sync_run_id",
+              "displayName": "sync_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_synced_at",
+              "displayName": "last_synced_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_row",
+              "displayName": "source_row",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        3380,
+        2240
+      ]
+    },
+    {
+      "id": "20335020-2de6-487c-8b47-25c49538243c",
+      "name": "UA Fraud — Prepare successful sync state",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('UA Fraud — Identify and pin source').first().json;const plan=$('UA Fraud — Build validated sync plan').first().json;return [{json:{source_key:context.sourceKey,success_etag:context.meta.eTag,source_modified_at:context.meta.lastModifiedDateTime,last_success_at:new Date().toISOString(),last_run_id:context.runId,source_count:plan.sourceCount,missing_from_source:plan.missingFromSource}}];"
+      },
+      "position": [
+        3640,
+        2240
+      ]
+    },
+    {
+      "id": "7e7b4f6c-5aaf-4403-b874-30d41cf0eef5",
+      "name": "UA Fraud — Commit successful source version",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.source_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "success_etag",
+              "displayName": "success_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_success_at",
+              "displayName": "last_success_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_run_id",
+              "displayName": "last_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_from_source",
+              "displayName": "missing_from_source",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        3900,
+        2240
+      ]
+    },
+    {
+      "id": "079e454e-497a-4717-aa14-9cd7738b7632",
+      "name": "UA Fraud — Prepare sync result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const plan=$('UA Fraud — Build validated sync plan').first().json;const context=$('UA Fraud — Identify and pin source').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:plan.status==='READY'?((plan.missingFromSource>0||plan.issues.length>0)?'SYNCED_REVIEW_REQUIRED':'SYNCED'):plan.status,source_etag:context.meta.eTag,inserted_count:plan.inserted,updated_count:plan.updated,unchanged_count:plan.unchanged,source_count:plan.sourceCount,rejected_count:plan.rejected,missing_count:plan.missingFromSource||0,issues_json:JSON.stringify(plan.issues),finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "position": [
+        4160,
+        2240
+      ]
+    },
+    {
+      "id": "b051d543-4ca3-450c-9eb2-f0b4ab1b3619",
+      "name": "UA Fraud — Prepare unchanged result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('UA Fraud — Check for workbook changes').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:'UNCHANGED',source_etag:context.meta.eTag,inserted_count:0,updated_count:0,unchanged_count:context.state?.source_count||0,source_count:context.state?.source_count||0,rejected_count:0,missing_count:context.state?.missing_from_source||0,issues_json:'[]',finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "position": [
+        3900,
+        2620
+      ]
+    },
+    {
+      "id": "42f99afd-028e-4c4c-b3b1-32cfee45df11",
+      "name": "UA Fraud — Save sync run summary",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mClHHR0iSzP0T6Nc",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "run_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.run_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "issues_json",
+              "displayName": "issues_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "inserted_count",
+              "displayName": "inserted_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_count",
+              "displayName": "updated_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "unchanged_count",
+              "displayName": "unchanged_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rejected_count",
+              "displayName": "rejected_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_count",
+              "displayName": "missing_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        4420,
+        2240
+      ]
+    },
+    {
+      "id": "4783f789-48e0-4f8d-a977-f5addfb5d1a1",
+      "name": "UA Fraud — Show sync outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.all().map(item=>({json:{...item.json,sourceEdited:false,recordsDeleted:0,scheduleEnabled:false,nextStep:'Inspect the staging Data Table. Edit a non-key field in Excel, save, then run Sync now again to test an update.'}}));"
+      },
+      "position": [
+        4680,
+        2240
+      ]
+    },
+    {
+      "id": "1b89741c-c489-48de-a761-a21f9b795a85",
+      "name": "CTV Fraud — Resolve SharePoint workbook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/shares/u!aHR0cHM6Ly90cmFkZWRvdWJsZXJncm91cC5zaGFyZXBvaW50LmNvbS86eDovcy9URF9BcHAvSVFBSGlWM3NacTJqUzZzSGotTmxDenFJQVROU0VKcXNudFhyazU3OUhOaVJjYWc_ZT1wU0FBWTY/driveItem?$select=id,name,parentReference,eTag,lastModifiedDateTime,webUrl,size",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        260,
+        3240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "9a6a98c9-a4b1-4165-94e0-d12da533a9bd",
+      "name": "CTV Fraud — Identify and pin source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const meta=$input.first().json;if(meta.id!==\"01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI\"||meta.parentReference?.driveId!==\"b!H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx\")throw Error('Sharing link resolves to an unexpected workbook');if(!meta.eTag)throw Error('Source eTag missing');return [{json:{meta,sourceKey:JSON.stringify([meta.parentReference.driveId,meta.id,\"CTV Fraud\"]),sheet:\"CTV Fraud\",sourceUrl:\"https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6\",runId:String($execution.id)+\":\"+\"CTV Fraud\",forceRead:false}}];"
+      },
+      "position": [
+        520,
+        3240
+      ]
+    },
+    {
+      "id": "fc0dc46b-aead-41c7-bcd7-db69b7c319b3",
+      "name": "CTV Fraud — Read last successful sync",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $('CTV Fraud — Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        780,
+        3240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "92052240-54d9-4e90-b643-48d30d0500ce",
+      "name": "CTV Fraud — Check for workbook changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('CTV Fraud — Identify and pin source').first().json;const states=$input.all().map(item=>item.json).filter(row=>row.source_key);if(states.length>1)throw Error('Duplicate source-state records require review');const state=states[0]||null;return [{json:{...context,state,changed:context.forceRead||!state||state.success_etag!==context.meta.eTag}}];"
+      },
+      "position": [
+        1040,
+        3240
+      ]
+    },
+    {
+      "id": "0804265f-9af1-43cf-ab8d-e7e6f0332053",
+      "name": "CTV Fraud — Workbook changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6e3e20c4-4dea-4d0a-bda5-31d2df4f3f70",
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1300,
+        3240
+      ]
+    },
+    {
+      "id": "ebd4d177-74c3-432e-89a6-233fbecfdcfb",
+      "name": "CTV Fraud — Read CTV Fraud rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('CTV Fraud — Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('CTV Fraud — Identify and pin source').first().json.meta.id + \"/workbook/worksheets/CTV%20Fraud/usedRange(valuesOnly=true)\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        1560,
+        3240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "2238450c-19e0-4c7e-b033-26980b6c5575",
+      "name": "CTV Fraud — Recheck workbook version",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"https://graph.microsoft.com/v1.0/drives/\" + $('CTV Fraud — Identify and pin source').first().json.meta.parentReference.driveId + \"/items/\" + $('CTV Fraud — Identify and pin source').first().json.meta.id + \"?$select=id,eTag,lastModifiedDateTime\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        1820,
+        3240
+      ],
+      "credentials": {
+        "microsoftOAuth2Api": {
+          "id": "MQapbpA4ZCJpxGpa",
+          "name": "Microsoft account"
+        }
+      }
+    },
+    {
+      "id": "dfebd5ca-5d4f-4178-a1aa-c270b5535d1d",
+      "name": "CTV Fraud — Read existing staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mNcXyqAWPZ85mfQS",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $('CTV Fraud — Identify and pin source').first().json.sourceKey }}"
+            }
+          ]
+        }
+      },
+      "position": [
+        2080,
+        3240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e69a55aa-5b0f-4531-8054-bcc918a36ca9",
+      "name": "CTV Fraud — Build validated sync plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function planSheetSync(meta,range,existing,config,runId){\n const sourceKey=JSON.stringify([meta.parentReference.driveId,meta.id,config.sheet]);\n const issues=[],changes=[];let inserted=0,updated=0,unchanged=0,sourceCount=0,displayErrors=0;\n const blocked=()=>({status:'VALIDATION_FAILED',sourceKey,sourceEtag:meta.eTag,sourceCount,inserted:0,updated:0,unchanged:0,rejected:issues.length,missingFromSource:0,changes:[],issues,deleted:0});\n if(!Array.isArray(range.values)||JSON.stringify(range.values.slice(0,config.headerRow+1))!==JSON.stringify(config.headerRows)){\n  issues.push({reason:'Worksheet headers changed; review column mapping before importing'});return blocked();\n }\n const previous=new Map();\n for(const row of existing.filter(r=>r.source_key===sourceKey)){\n  if(previous.has(row.record_key))issues.push({reason:'Duplicate target row keys'});\n  previous.set(row.record_key,row);\n }\n if(issues.length)return blocked();\n const seen=new Set();\n for(let i=config.headerRow+1;i<range.values.length;i++){\n  const values=range.values[i];if(values.every(v=>v===null||v===undefined||v===''))continue;\n  sourceCount++;const sourceRow=(range.rowIndex||0)+i+1;\n  if(values.slice(config.columns.length).some(v=>v!==null&&v!==undefined&&v!==''))issues.push({row:sourceRow,reason:'Unexpected extra populated columns'});\n  const recordKey=JSON.stringify([sourceKey,sourceRow]);seen.add(recordKey);\n  const raw={headers:config.headerRows,values};\n  const fingerprint=JSON.stringify(raw);const old=previous.get(recordKey);\n  if(values.some(v=>typeof v==='string'&&/^#+$/.test(v)))displayErrors++;\n  const fields={};\n  for(const column of config.columns){\n   const v=values[column.index]??null;\n   if(v!==null&&v!==''&&column.type!=='string'&&typeof v!==column.type)issues.push({row:sourceRow,field:column.label,reason:'Column value type changed; review source'});\n   fields[column.name]=v===null||v===''?null:column.type==='string'?String(v):v;\n  }\n  if(old?.row_fingerprint===fingerprint){unchanged++;continue;}\n  if(old)updated++;else inserted++;\n  changes.push({...fields,record_key:recordKey,source_key:sourceKey,source_file:meta.name,source_sheet:config.sheet,source_row:sourceRow,\n   source_url:config.sourceUrl,source_etag:meta.eTag,source_modified_at:meta.lastModifiedDateTime,\n   data_json:JSON.stringify(raw),row_fingerprint:fingerprint,sync_run_id:runId,last_synced_at:new Date().toISOString()});\n }\n if(issues.length)return blocked();\n if(displayErrors)issues.push({reason:'Source contains hash-only displayed values; retained without guessing',affectedRows:displayErrors});\n return {status:'READY',sourceKey,sourceEtag:meta.eTag,sourceCount,inserted,updated,unchanged,rejected:0,missingFromSource:[...previous.keys()].filter(k=>!seen.has(k)).length,changes,issues,deleted:0};\n}\nconst context=$('CTV Fraud — Identify and pin source').first().json;const after=$('CTV Fraud — Recheck workbook version').first().json;\nif(after.eTag!==context.meta.eTag)return [{json:{status:'SOURCE_CHANGED_DURING_READ',sourceCount:0,inserted:0,updated:0,unchanged:0,rejected:1,missingFromSource:0,issues:[{reason:'Workbook changed while reading; retry'}],changes:[]}}];\nreturn [{json:planSheetSync(context.meta,$('CTV Fraud — Read CTV Fraud rows').first().json,$input.all().map(i=>i.json).filter(r=>r.record_key),{\"sheet\":\"CTV Fraud\",\"headerRow\":1,\"columns\":[{\"name\":\"partner\",\"type\":\"string\",\"label\":\"Partner\",\"index\":0},{\"name\":\"media_source\",\"type\":\"string\",\"label\":\"Media source\",\"index\":1},{\"name\":\"campaign\",\"type\":\"string\",\"label\":\"Campaign\",\"index\":2},{\"name\":\"total_fraudulent_iae\",\"type\":\"number\",\"label\":\"Total fraudulent IAE\",\"index\":3},{\"name\":\"fraud_trend\",\"type\":\"string\",\"label\":\"Fraud trend\",\"index\":4},{\"name\":\"fraudulent_events\",\"type\":\"number\",\"label\":\"Fraudulent events %\",\"index\":5},{\"name\":\"fake_iae\",\"type\":\"number\",\"label\":\"Fake IAE\",\"index\":6},{\"name\":\"fake_installs\",\"type\":\"number\",\"label\":\"Fake installs\",\"index\":7},{\"name\":\"post_attribution_fake_installs\",\"type\":\"number\",\"label\":\"Post-attribution fake installs\",\"index\":8},{\"name\":\"corrected_to_organic\",\"type\":\"number\",\"label\":\"Corrected to organic\",\"index\":9},{\"name\":\"corrected_to_non_organic_source\",\"type\":\"number\",\"label\":\"Corrected to non-organic source\",\"index\":10},{\"name\":\"fake_installs_2\",\"type\":\"number\",\"label\":\"Fake installs\",\"index\":11},{\"name\":\"hijacked_installs\",\"type\":\"number\",\"label\":\"Hijacked installs\",\"index\":12},{\"name\":\"blocked_installs\",\"type\":\"number\",\"label\":\"Blocked installs\",\"index\":13},{\"name\":\"blocked_iae\",\"type\":\"number\",\"label\":\"Blocked IAE\",\"index\":14},{\"name\":\"corrected_to_organic_2\",\"type\":\"number\",\"label\":\"Corrected to organic\",\"index\":15},{\"name\":\"corrected_to_non_organic_source_2\",\"type\":\"number\",\"label\":\"Corrected to non-organic source\",\"index\":16}],\"sourceUrl\":\"https://tradedoublergroup.sharepoint.com/:x:/s/TD_App/IQAHiV3sZq2jS6sHj-NlCzqIATNSEJqsntXrk579HNiRcag?e=pSAAY6\",\"headerRows\":[[\"\",\"Media source\",\"Campaign\",\"\",\"\",\"\",\"Fake IAE real-time blocks\\n        \",\"\",\"\",\"Saved from hijacking in real-time\\n        \",\"\",\"Post-attribution IAE fraud\",\"\",\"Validation rules IAE blocks\\n        \",\"\",\"\",\"\"],[\"Partner\",\"Media source\",\"Campaign\",\"Total fraudulent IAE\\n        \",\"Fraud trend\\n        \",\"Fraudulent events %\",\"Fake IAE\",\"Fake installs\",\"Post-attribution fake installs\",\"Corrected to organic\",\"Corrected to non-organic source\",\"Fake installs\\n        \",\"Hijacked installs\\n        \",\"Blocked installs\",\"Blocked IAE\",\"Corrected to organic\",\"Corrected to non-organic source\"]],\"table\":{\"id\":\"mNcXyqAWPZ85mfQS\",\"name\":\"appiness_sync_ctv_fraud\",\"projectId\":\"IqHIsdVXEkPdOvJ4\",\"columns\":[{\"name\":\"partner\",\"type\":\"string\"},{\"name\":\"media_source\",\"type\":\"string\"},{\"name\":\"campaign\",\"type\":\"string\"},{\"name\":\"total_fraudulent_iae\",\"type\":\"number\"},{\"name\":\"fraud_trend\",\"type\":\"string\"},{\"name\":\"fraudulent_events\",\"type\":\"number\"},{\"name\":\"fake_iae\",\"type\":\"number\"},{\"name\":\"fake_installs\",\"type\":\"number\"},{\"name\":\"post_attribution_fake_installs\",\"type\":\"number\"},{\"name\":\"corrected_to_organic\",\"type\":\"number\"},{\"name\":\"corrected_to_non_organic_source\",\"type\":\"number\"},{\"name\":\"fake_installs_2\",\"type\":\"number\"},{\"name\":\"hijacked_installs\",\"type\":\"number\"},{\"name\":\"blocked_installs\",\"type\":\"number\"},{\"name\":\"blocked_iae\",\"type\":\"number\"},{\"name\":\"corrected_to_organic_2\",\"type\":\"number\"},{\"name\":\"corrected_to_non_organic_source_2\",\"type\":\"number\"},{\"name\":\"record_key\",\"type\":\"string\"},{\"name\":\"source_key\",\"type\":\"string\"},{\"name\":\"source_file\",\"type\":\"string\"},{\"name\":\"source_sheet\",\"type\":\"string\"},{\"name\":\"source_url\",\"type\":\"string\"},{\"name\":\"source_etag\",\"type\":\"string\"},{\"name\":\"source_modified_at\",\"type\":\"string\"},{\"name\":\"data_json\",\"type\":\"string\"},{\"name\":\"row_fingerprint\",\"type\":\"string\"},{\"name\":\"sync_run_id\",\"type\":\"string\"},{\"name\":\"last_synced_at\",\"type\":\"string\"},{\"name\":\"source_row\",\"type\":\"number\"}]}},context.runId)}];"
+      },
+      "position": [
+        2340,
+        3240
+      ]
+    },
+    {
+      "id": "2f45d3b1-03c5-40d0-9e15-b896e856640d",
+      "name": "CTV Fraud — Batch valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "baa7f19f-4505-412b-a371-7ea945656ddd",
+              "leftValue": "={{ $json.status === \"READY\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2600,
+        3240
+      ]
+    },
+    {
+      "id": "e919c7f4-58ad-4f41-b56c-f9c8c5e637a0",
+      "name": "CTV Fraud — Rows need inserting or updating?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6266eeae-ff1b-4312-b23f-ce5a53bf2f1c",
+              "leftValue": "={{ $json.changes.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2860,
+        3240
+      ]
+    },
+    {
+      "id": "7655ffb6-2788-4284-ae9b-7af7a5c27b36",
+      "name": "CTV Fraud — Prepare changed event rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.first().json.changes.map(json=>({json}));"
+      },
+      "position": [
+        3120,
+        3240
+      ]
+    },
+    {
+      "id": "4cfa01cf-df0f-4464-be5b-9c2fdf9762a5",
+      "name": "CTV Fraud — Upsert staged events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mNcXyqAWPZ85mfQS",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "record_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.record_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "partner",
+              "displayName": "partner",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "media_source",
+              "displayName": "media_source",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "campaign",
+              "displayName": "campaign",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_fraudulent_iae",
+              "displayName": "total_fraudulent_iae",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fraud_trend",
+              "displayName": "fraud_trend",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fraudulent_events",
+              "displayName": "fraudulent_events",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fake_iae",
+              "displayName": "fake_iae",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fake_installs",
+              "displayName": "fake_installs",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "post_attribution_fake_installs",
+              "displayName": "post_attribution_fake_installs",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "corrected_to_organic",
+              "displayName": "corrected_to_organic",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "corrected_to_non_organic_source",
+              "displayName": "corrected_to_non_organic_source",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fake_installs_2",
+              "displayName": "fake_installs_2",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hijacked_installs",
+              "displayName": "hijacked_installs",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "blocked_installs",
+              "displayName": "blocked_installs",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "blocked_iae",
+              "displayName": "blocked_iae",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "corrected_to_organic_2",
+              "displayName": "corrected_to_organic_2",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "corrected_to_non_organic_source_2",
+              "displayName": "corrected_to_non_organic_source_2",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_file",
+              "displayName": "source_file",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_sheet",
+              "displayName": "source_sheet",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "data_json",
+              "displayName": "data_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "row_fingerprint",
+              "displayName": "row_fingerprint",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sync_run_id",
+              "displayName": "sync_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_synced_at",
+              "displayName": "last_synced_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_row",
+              "displayName": "source_row",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        3380,
+        3240
+      ]
+    },
+    {
+      "id": "a13eedb0-1f4f-40c2-9f5d-d7433cc42c77",
+      "name": "CTV Fraud — Prepare successful sync state",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('CTV Fraud — Identify and pin source').first().json;const plan=$('CTV Fraud — Build validated sync plan').first().json;return [{json:{source_key:context.sourceKey,success_etag:context.meta.eTag,source_modified_at:context.meta.lastModifiedDateTime,last_success_at:new Date().toISOString(),last_run_id:context.runId,source_count:plan.sourceCount,missing_from_source:plan.missingFromSource}}];"
+      },
+      "position": [
+        3640,
+        3240
+      ]
+    },
+    {
+      "id": "ae2ca15e-6fe5-47a4-a667-564f52ca51c1",
+      "name": "CTV Fraud — Commit successful source version",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Tf0hy7ovhcvmtqll",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.source_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "success_etag",
+              "displayName": "success_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_modified_at",
+              "displayName": "source_modified_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_success_at",
+              "displayName": "last_success_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_run_id",
+              "displayName": "last_run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_from_source",
+              "displayName": "missing_from_source",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        3900,
+        3240
+      ]
+    },
+    {
+      "id": "bb077c9c-5b3d-4dc3-b65e-7434437a0f13",
+      "name": "CTV Fraud — Prepare sync result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const plan=$('CTV Fraud — Build validated sync plan').first().json;const context=$('CTV Fraud — Identify and pin source').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:plan.status==='READY'?((plan.missingFromSource>0||plan.issues.length>0)?'SYNCED_REVIEW_REQUIRED':'SYNCED'):plan.status,source_etag:context.meta.eTag,inserted_count:plan.inserted,updated_count:plan.updated,unchanged_count:plan.unchanged,source_count:plan.sourceCount,rejected_count:plan.rejected,missing_count:plan.missingFromSource||0,issues_json:JSON.stringify(plan.issues),finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "position": [
+        4160,
+        3240
+      ]
+    },
+    {
+      "id": "12220751-9c5f-45aa-a198-57240cf65d52",
+      "name": "CTV Fraud — Prepare unchanged result log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const context=$('CTV Fraud — Check for workbook changes').first().json;return [{json:{run_id:context.runId,source_key:context.sourceKey,status:'UNCHANGED',source_etag:context.meta.eTag,inserted_count:0,updated_count:0,unchanged_count:context.state?.source_count||0,source_count:context.state?.source_count||0,rejected_count:0,missing_count:context.state?.missing_from_source||0,issues_json:'[]',finished_at:new Date().toISOString(),source_url:context.sourceUrl}}];"
+      },
+      "position": [
+        3900,
+        3620
+      ]
+    },
+    {
+      "id": "ca72be9a-0824-46a0-ad29-9752dae6bd6c",
+      "name": "CTV Fraud — Save sync run summary",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mClHHR0iSzP0T6Nc",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "run_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.run_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_etag",
+              "displayName": "source_etag",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "issues_json",
+              "displayName": "issues_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "inserted_count",
+              "displayName": "inserted_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_count",
+              "displayName": "updated_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "unchanged_count",
+              "displayName": "unchanged_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_count",
+              "displayName": "source_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rejected_count",
+              "displayName": "rejected_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "missing_count",
+              "displayName": "missing_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        4420,
+        3240
+      ]
+    },
+    {
+      "id": "9d54c39a-1368-4756-a1f1-219863f5127f",
+      "name": "CTV Fraud — Show sync outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.all().map(item=>({json:{...item.json,sourceEdited:false,recordsDeleted:0,scheduleEnabled:false,nextStep:'Inspect the staging Data Table. Edit a non-key field in Excel, save, then run Sync now again to test an update.'}}));"
+      },
+      "position": [
+        4680,
+        3240
+      ]
+    },
+    {
+      "id": "ac5b058f-a36c-4f65-9fe8-a70f2011a354",
+      "name": "All four sheets — sync summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5000,
+        1800
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [\"Show sync outcome\",\"All delivery — Show sync outcome\",\"UA Fraud — Show sync outcome\",\"CTV Fraud — Show sync outcome\"].map(name=>{const r=$(name).first().json;return {json:{sheet:JSON.parse(r.source_key)[2],status:r.status,sourceCount:r.source_count,inserted:r.inserted_count,updated:r.updated_count,unchanged:r.unchanged_count,rejected:r.rejected_count,missingRetained:r.missing_count,issues:JSON.parse(r.issues_json||'[]'),sourceEdited:false,scheduleEnabled:false}};});"
+      }
+    }
+  ],
+  "connections": {
+    "Sync now": {
+      "main": [
+        [
+          {
+            "node": "Resolve SharePoint workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 minutes - enable after pilot": {
+      "main": [
+        [
+          {
+            "node": "Resolve SharePoint workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve SharePoint workbook": {
+      "main": [
+        [
+          {
+            "node": "Identify and pin source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify and pin source": {
+      "main": [
+        [
+          {
+            "node": "Read last successful sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read last successful sync": {
+      "main": [
+        [
+          {
+            "node": "Check for workbook changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for workbook changes": {
+      "main": [
+        [
+          {
+            "node": "Workbook changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workbook changed?": {
+      "main": [
+        [
+          {
+            "node": "Read Client deductions rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare unchanged result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Client deductions rows": {
+      "main": [
+        [
+          {
+            "node": "Recheck workbook version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck workbook version": {
+      "main": [
+        [
+          {
+            "node": "Read existing staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read existing staged events": {
+      "main": [
+        [
+          {
+            "node": "Build validated sync plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build validated sync plan": {
+      "main": [
+        [
+          {
+            "node": "Batch valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch valid?": {
+      "main": [
+        [
+          {
+            "node": "Rows need inserting or updating?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows need inserting or updating?": {
+      "main": [
+        [
+          {
+            "node": "Prepare changed event rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare changed event rows": {
+      "main": [
+        [
+          {
+            "node": "Upsert staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert staged events": {
+      "main": [
+        [
+          {
+            "node": "Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare successful sync state": {
+      "main": [
+        [
+          {
+            "node": "Commit successful source version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit successful source version": {
+      "main": [
+        [
+          {
+            "node": "Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare sync result log": {
+      "main": [
+        [
+          {
+            "node": "Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare unchanged result log": {
+      "main": [
+        [
+          {
+            "node": "Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save sync run summary": {
+      "main": [
+        [
+          {
+            "node": "Show sync outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Resolve SharePoint workbook": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Identify and pin source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Identify and pin source": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Read last successful sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Read last successful sync": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Check for workbook changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Check for workbook changes": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Workbook changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Workbook changed?": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Read All delivery rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "All delivery — Prepare unchanged result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Read All delivery rows": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Recheck workbook version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Recheck workbook version": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Read existing staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Read existing staged events": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Build validated sync plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Build validated sync plan": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Batch valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Batch valid?": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Rows need inserting or updating?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "All delivery — Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Rows need inserting or updating?": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Prepare changed event rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "All delivery — Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Prepare changed event rows": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Upsert staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Upsert staged events": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Prepare successful sync state": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Commit successful source version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Commit successful source version": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Prepare sync result log": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Prepare unchanged result log": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Save sync run summary": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Show sync outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show sync outcome": {
+      "main": [
+        [
+          {
+            "node": "All delivery — Resolve SharePoint workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Resolve SharePoint workbook": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Identify and pin source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Identify and pin source": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Read last successful sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Read last successful sync": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Check for workbook changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Check for workbook changes": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Workbook changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Workbook changed?": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Read UA Fraud rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "UA Fraud — Prepare unchanged result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Read UA Fraud rows": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Recheck workbook version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Recheck workbook version": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Read existing staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Read existing staged events": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Build validated sync plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Build validated sync plan": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Batch valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Batch valid?": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Rows need inserting or updating?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "UA Fraud — Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Rows need inserting or updating?": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Prepare changed event rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "UA Fraud — Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Prepare changed event rows": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Upsert staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Upsert staged events": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Prepare successful sync state": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Commit successful source version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Commit successful source version": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Prepare sync result log": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Prepare unchanged result log": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Save sync run summary": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Show sync outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All delivery — Show sync outcome": {
+      "main": [
+        [
+          {
+            "node": "UA Fraud — Resolve SharePoint workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Resolve SharePoint workbook": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Identify and pin source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Identify and pin source": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Read last successful sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Read last successful sync": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Check for workbook changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Check for workbook changes": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Workbook changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Workbook changed?": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Read CTV Fraud rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CTV Fraud — Prepare unchanged result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Read CTV Fraud rows": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Recheck workbook version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Recheck workbook version": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Read existing staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Read existing staged events": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Build validated sync plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Build validated sync plan": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Batch valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Batch valid?": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Rows need inserting or updating?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CTV Fraud — Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Rows need inserting or updating?": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Prepare changed event rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CTV Fraud — Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Prepare changed event rows": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Upsert staged events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Upsert staged events": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Prepare successful sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Prepare successful sync state": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Commit successful source version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Commit successful source version": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Prepare sync result log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Prepare sync result log": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Prepare unchanged result log": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Save sync run summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Save sync run summary": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Show sync outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UA Fraud — Show sync outcome": {
+      "main": [
+        [
+          {
+            "node": "CTV Fraud — Resolve SharePoint workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CTV Fraud — Show sync outcome": {
+      "main": [
+        [
+          {
+            "node": "All four sheets — sync summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London",
+    "saveManualExecutions": true,
+    "executionTimeout": 900
+  }
+}

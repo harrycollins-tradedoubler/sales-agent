@@ -1,0 +1,41 @@
+FORM CAMPAIGN ID | APP / ADVERTISER
+FORM-001 | Mes comptes - LCL
+FORM-002 | Toks
+FORM-003 | Pull & Bear
+FORM-004 | Leovegas
+FORM-005 | Cooltra
+FORM-006 | Imagin bank
+FORM-007 | Dafiti: Moda e Beleza online - Google Play / Dafiti: Moda e Beleza online - App Store
+FORM-008 | Rappi
+FORM-009 | Americanas
+FORM-010 | Ingresse - Ingressos e Eventos
+FORM-011 | coches.net
+FORM-012 | Ametller Origen (https://play.google.com/store/apps/details?id=com.cirici.casaametller&hl=es)
+FORM-013 | Le fIgaro : actualités
+FORM-014 | Deblock
+FORM-015 | PHH; Hobbyhall.fi, 220.lv, Kaup24.ee, Pigu.lt
+FORM-016 | Buddyfit (https://play.google.com/store/apps/details?id=it.tripix.buddyfit&hl=es)
+FORM-017 | Imaginbank
+FORM-018 | Parions Sport
+FORM-019 | McDonalds (https://play.google.com/store/apps/details?id=com.mcdonalds.mobileapp&hl=es)
+FORM-020 | castorama
+FORM-021 | Bestprice.com
+FORM-022 | Sistecredito
+FORM-023 | Hinge
+FORM-024 | Rio Rise (part of Apexplay.games)
+FORM-025 | May
+FORM-026 | Betclic
+FORM-027 | May
+FORM-028 | Betclic Poland
+FORM-029 | Betclic Portugal
+FORM-030 | https://play.google.com/store/apps/details?id=com.liligo.android&hl=fr
+FORM-031 | Burger King Deutschland
+FORM-032 | Frisco- zakupy z dostawą
+FORM-033 | Play24
+FORM-034 | MODIVO - odzież, buty, trendy
+FORM-035 | Hacoo App
+FORM-036 | eobuwie.pl - sneakers & styl
+FORM-037 | (app name missing)
+FORM-038 | Gnammus
+FORM-039 | Massima Tranquillità
+FORM-040 | BBVA

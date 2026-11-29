@@ -1,0 +1,129 @@
+{
+  "Test source access": [
+    {
+      "startTime": 1793698237500,
+      "executionIndex": 0,
+      "source": [],
+      "hints": [],
+      "executionTime": 0,
+      "executionStatus": "success",
+      "data": {
+        "main": [
+          [
+            {
+              "json": {},
+              "pairedItem": {
+                "item": 0
+              }
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "Resolve SharePoint workbook": [
+    {
+      "startTime": 1793698237501,
+      "executionIndex": 1,
+      "source": [
+        {
+          "previousNode": "Test source access",
+          "previousNodeOutput": 0,
+          "previousNodeRun": 0
+        }
+      ],
+      "hints": [],
+      "executionTime": 1501,
+      "executionStatus": "success",
+      "data": {
+        "main": [
+          [
+            {
+              "json": {
+                "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#Collection(driveItem)/$entity",
+                "@odata.etag": "\"{EC5D8907-AD66-4BA3-AB07-8FE3650B3A88},21\"",
+                "eTag": "\"{EC5D8907-AD66-4BA3-AB07-8FE3650B3A88},21\"",
+                "id": "01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI",
+                "lastModifiedDateTime": "2026-10-14T13:52:41Z",
+                "name": "Ascendad Wolt September Deductions.xlsx",
+                "parentReference": {
+                  "driveType": "documentLibrary",
+                  "driveId": "b!H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx",
+                  "id": "01OW3FRXOV5NX74FXS2VDKYET4XOIHMCEX",
+                  "name": "Reports",
+                  "path": "/drives/b!H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx/root:/Confirmation/Pub confirmations/Reports",
+                  "siteId": "6c04ac1f-2236-4084-964e-04a257ab319b"
+                },
+                "webUrl": "https://tradedoublergroup.sharepoint.com/sites/TD_App/_layouts/15/Doc.aspx?sourcedoc=%7BEC5D8907-AD66-4BA3-AB07-8FE3650B3A88%7D&file=Ascendad%20Wolt%20September%20Deductions.xlsx&action=default&mobileredirect=true",
+                "size": 476467
+              },
+              "pairedItem": {
+                "item": 0
+              }
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "List source worksheets": [
+    {
+      "startTime": 1793698239002,
+      "executionIndex": 2,
+      "source": [
+        {
+          "previousNode": "Resolve SharePoint workbook",
+          "previousNodeOutput": 0,
+          "previousNodeRun": 0
+        }
+      ],
+      "hints": [],
+      "executionTime": 1291,
+      "executionStatus": "success",
+      "data": {
+        "main": [
+          [
+            {
+              "json": {
+                "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#drives('b%21H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx')/items('01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI')/workbook/worksheets",
+                "value": [
+                  {
+                    "@odata.id": "/drives('b%21H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx')/items('01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI')/workbook/worksheets(%27%7B8F9DE5B2-1AEC-47D8-A83C-A73F3E809CE2%7D%27)",
+                    "id": "{8F9DE5B2-1AEC-47D8-A83C-A73F3E809CE2}",
+                    "name": "All delivery",
+                    "position": 0,
+                    "visibility": "Visible"
+                  },
+                  {
+                    "@odata.id": "/drives('b%21H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx')/items('01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI')/workbook/worksheets(%27%7B00000000-0001-0000-0000-000000000000%7D%27)",
+                    "id": "{00000000-0001-0000-0000-000000000000}",
+                    "name": "UA Fraud",
+                    "position": 1,
+                    "visibility": "Visible"
+                  },
+                  {
+                    "@odata.id": "/drives('b%21H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx')/items('01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI')/workbook/worksheets(%27%7B40F03EEB-F8BF-4018-BBA8-ABB894CE96F6%7D%27)",
+                    "id": "{40F03EEB-F8BF-4018-BBA8-ABB894CE96F6}",
+                    "name": "CTV Fraud",
+                    "position": 2,
+                    "visibility": "Visible"
+                  },
+                  {
+                    "@odata.id": "/drives('b%21H6wEbDYihECWTgSiV6sxm6Mz4ulUYLhOj8ppO_Dig4oltAU-b104S5MEzEKRBLcx')/items('01OW3FRXIHRFO6YZVNUNF2WB4P4NSQWOUI')/workbook/worksheets(%27%7BA8311925-5BDA-4064-8F65-E012F457212E%7D%27)",
+                    "id": "{A8311925-5BDA-4064-8F65-E012F457212E}",
+                    "name": "Client deductions",
+                    "position": 3,
+                    "visibility": "Visible"
+                  }
+                ]
+              },
+              "pairedItem": {
+                "item": 0
+              }
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

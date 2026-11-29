@@ -1,0 +1,198 @@
+PAGE 1
+App sales process  |  1 
+App sales process and AI automation handoff 
+ 
+Existing sales pr ocess:
+ 
+ 
+ 
+ 
+ 
+ 
+Sales lead (TD) 
+Receives a new app client lead 
+Sales leads contacts APN 
+APN directs Sales to the online form if required 
+Online Sales form  
+Completes form and informs APN 
+APN New sales lead (BDM) 
+Evaluates form and gathers feedback 
+Route 1 
+Share feedback directly 
+without supply feedback basis 
+past campaigns, AI 
+Route 2 
+BDM updates in Pub forecast sheet and shares 
+with PDM 
+the sales forecast form 
+PDM reaches out to publishers 
+Email / form 
+Publishers to PDM 
+Publishers share feedback 
+PDM to BDM 
+PDM returns feedback 
+Final output 
+Share feedback with 
+volumes / forecast 
+PAGE 2
+App sales process  |  2 
+Proposed sales process 
+HUMAN TASK AI AGENT TASK PROPOSED CONTROL REFERENCE RESOURCE 
+ 
+ 
+ 
+ 
+Blue = human task. Teal = AI task. Orange = proposed control. Purple = resources for AI agent reference. Missing data or overdue publisher 
+replies route to BD / PDM review. 
+ 
+1  New Sales lead 
+Submit new app client form 
+2  Agent - proposed control 
+Check lead, duplicates and required inputs 
+3  AI agent 
+Notify BD, enrich app data and evaluate form 
+4  AI agent 
+Draft BD brief + Supply forecast brief 
+5  BD 
+Review draft; send Supply forecast brief to PDM 
+6  PDM (If required) 
+Request feedback; return supply estimates 
+7  PDM to BDM 
+Shares supply forecast (monthly CPI/CPA ) basis pub feedback  and AI 
+Feedback 
+8  BDM - proposed control 
+Approve, revise or decline 
+9  BDM -> Sales lead 
+-Share approved Feedback and Forecast 
+- Initiate next steps – IO etc 
+ 
+10  Agent - proposed control 
+Save final decision and version 
+Missing inputs? 
+AI Agent pings sales to correct the 
+form. 
+Resume validation at step 2. 
+RESOURCES FOR 
+AI AGENT REFERENCE 
+ 
+R1  Market rate card 
+R2  Market caps 
+R3  APN supply pool 
+R4  App intelligence 
+R5  Category benchmarks 
+R6 – Appiness library 
+Revision requested 
+Return to step 4 for brief 
+changes or step 6 for 
+supply feedback. 
+Declined 
+Close lead with a reason. 
+Approved 
+Proposed controls and later agent 
+automation need business agreement. 
+PAGE 3
+App sales process  |  3 
+Reference Resources for AI Agent 
+These are reference inputs used by the AI agent to prepare analysis and recommendations. They are separate from the 
+briefs the agent produces. Resource IDs below correspond to steps 3 and 4 in the proposed flow. 
+Reference RESOURCES FOR AI AGENT  
+R1 to R5 feed app evaluation, rate recommendations and volume forecasts 
+ 
+ID and reference 
+resource name Contents 
+R1  Market rate card Use approved market rates for CPM across geos and categories. To 
+be update quarterly. 
+R2  Market caps 
+Apply relevant market limits to the volume forecast. Confirm 
+whether caps represent spend, volume or another limit, with units 
+and period. 
+R3  APN supply pool 
+(APN Supply Team) 
+- Publisher name;  
+- key geos; supply area (DSP / Direct / Web);  
+- capacity;  
+- quality rating from 1 to 10 (1 lowest) – Fraud chk. 
+- app category  
+R4  App intelligence 
+(AppTweak) etc 
+Downloads, ratings, reviews and app category. Confirm the app 
+store or other approved source, geography and measurement 
+period. 
+R5  Category benchmark 
+source (Business of Apps) 
+(Appsflyer) 
+Category CPI, CPA, size and competition. Define the unit for size, 
+market, period and approved source. 
+Reference resource readiness: 
+- Assign an owner and source location to every resource.  
+- Agree refresh frequency, access method and how the agent identifies stale or missing data.  
+- Store the source link, resource version and retrieval date with each brief.  
+- The agent should flag unknown values for review rather than invent them. 
+ 
+ 
+ 
+Briefs and forecast outputs 
+The agent produces two draft briefs from the submitted form and the reference resources. BD reviews the drafts before 
+requesting supply feedback. 
+PAGE 4
+App sales process  |  4 
+BD brief 
+Section Required content 
+App intelligence Downloads, ratings, reviews and category. 
+Category benchmarks CPI, CPA, size and competition. 
+Rate and event 
+recommendation 
+Recommend CPI / CPA / billed event on an APN PO and Pub PO basis using the market rate 
+card, market caps and APN supply pool. 
+Volume forecast Forecast volumes using the test budget and recommended PO rates. Show the event, rate, 
+currency, time period and assumptions. 
+Evidence and gaps [proposed] Source links and versions, retrieval dates, missing information, confidence and questions 
+for BD. 
+Supply forecast brief – Inputs to come from Supply Team. 
+To be used by PDM to share with publishers 
+- App details 
+- KPI’s and billed events 
+- Geo 
+- Tech details – VTA / Without VTA 
+-  
+AI Automation - events and responsibilities 
+Recommended implementation contract for the AI champion. Confirm the form platform, lead record system, file 
+location and notification channel before selecting integrations. 
+Trigger or stage Owner and action Output or next state 
+New form 
+submitted 
+Agent creates or updates the lead using a stable submission ID 
+and notifies the assigned BD once. 
+Lead ID, form snapshot and owner. 
+New or Needs input. 
+Validate and enrich Agent checks required inputs and retrieves R1 to R5. Missing or 
+stale data is flagged. 
+Validated inputs and cited 
+intelligence. Ready for brief or Needs 
+review. 
+Generate briefs Agent creates the BD brief and Supply forecast briefs and 
+calculates initial volumes from explicit assumptions. 
+Two versioned drafts linked to one 
+lead. Brief ready. 
+BD reviews BD corrects assumptions and shares the supply brief with PDM. 
+Revisions return to draft generation. 
+Named PDM, request ID and 
+requested reply date. Awaiting 
+supply. 
+PDM collects 
+replies 
+PDM requests and returns publisher feedback. Optional agent 
+support structures and consolidates replies. 
+Publisher responses, capacity, rate 
+and constraints. Feedback received. 
+BD decides BD approves, requests revision or declines. Inadequate 
+evidence remains in review. 
+Approved forecast, Revision 
+requested or Declined. 
+Approved output 
+shared 
+Sales or BD shares the approved output. Agent records the 
+recipient, version and time. 
+Shared with a complete record. 
+Declined leads close with a reason. 
+ 

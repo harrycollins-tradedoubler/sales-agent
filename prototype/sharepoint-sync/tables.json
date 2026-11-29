@@ -1,0 +1,203 @@
+{
+  "rows": {
+    "id": "h0SWa4CEVecnCat7",
+    "name": "appiness_sync_client_deductions",
+    "projectId": "IqHIsdVXEkPdOvJ4",
+    "columns": [
+      {
+        "name": "record_key",
+        "type": "string"
+      },
+      {
+        "name": "source_key",
+        "type": "string"
+      },
+      {
+        "name": "source_file",
+        "type": "string"
+      },
+      {
+        "name": "source_sheet",
+        "type": "string"
+      },
+      {
+        "name": "source_url",
+        "type": "string"
+      },
+      {
+        "name": "source_etag",
+        "type": "string"
+      },
+      {
+        "name": "source_modified_at",
+        "type": "string"
+      },
+      {
+        "name": "appsflyer_id",
+        "type": "string"
+      },
+      {
+        "name": "event_time",
+        "type": "string"
+      },
+      {
+        "name": "event_name",
+        "type": "string"
+      },
+      {
+        "name": "campaign",
+        "type": "string"
+      },
+      {
+        "name": "country_code",
+        "type": "string"
+      },
+      {
+        "name": "media_source",
+        "type": "string"
+      },
+      {
+        "name": "revenue_currency",
+        "type": "string"
+      },
+      {
+        "name": "app_id",
+        "type": "string"
+      },
+      {
+        "name": "platform",
+        "type": "string"
+      },
+      {
+        "name": "deduction_status",
+        "type": "string"
+      },
+      {
+        "name": "deduction_reason",
+        "type": "string"
+      },
+      {
+        "name": "data_json",
+        "type": "string"
+      },
+      {
+        "name": "row_fingerprint",
+        "type": "string"
+      },
+      {
+        "name": "sync_run_id",
+        "type": "string"
+      },
+      {
+        "name": "last_synced_at",
+        "type": "string"
+      },
+      {
+        "name": "source_row",
+        "type": "number"
+      },
+      {
+        "name": "event_revenue",
+        "type": "number"
+      },
+      {
+        "name": "event_revenue_usd",
+        "type": "number"
+      }
+    ]
+  },
+  "state": {
+    "id": "Tf0hy7ovhcvmtqll",
+    "name": "appiness_sync_state",
+    "projectId": "IqHIsdVXEkPdOvJ4",
+    "columns": [
+      {
+        "name": "source_key",
+        "type": "string"
+      },
+      {
+        "name": "success_etag",
+        "type": "string"
+      },
+      {
+        "name": "source_modified_at",
+        "type": "string"
+      },
+      {
+        "name": "last_success_at",
+        "type": "string"
+      },
+      {
+        "name": "last_run_id",
+        "type": "string"
+      },
+      {
+        "name": "source_count",
+        "type": "number"
+      },
+      {
+        "name": "missing_from_source",
+        "type": "number"
+      }
+    ]
+  },
+  "runs": {
+    "id": "mClHHR0iSzP0T6Nc",
+    "name": "appiness_sync_runs",
+    "projectId": "IqHIsdVXEkPdOvJ4",
+    "columns": [
+      {
+        "name": "run_id",
+        "type": "string"
+      },
+      {
+        "name": "source_key",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "source_etag",
+        "type": "string"
+      },
+      {
+        "name": "issues_json",
+        "type": "string"
+      },
+      {
+        "name": "finished_at",
+        "type": "string"
+      },
+      {
+        "name": "source_url",
+        "type": "string"
+      },
+      {
+        "name": "inserted_count",
+        "type": "number"
+      },
+      {
+        "name": "updated_count",
+        "type": "number"
+      },
+      {
+        "name": "unchanged_count",
+        "type": "number"
+      },
+      {
+        "name": "source_count",
+        "type": "number"
+      },
+      {
+        "name": "rejected_count",
+        "type": "number"
+      },
+      {
+        "name": "missing_count",
+        "type": "number"
+      }
+    ]
+  }
+}

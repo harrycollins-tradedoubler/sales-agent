@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {request} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const read=file=>JSON.parse(fs.readFileSync(new URL('./'+file,import.meta.url)));
+const record=read('n8n-workflow.json'),source=read('source-workflow.json'),polling=fs.existsSync(new URL('./teams-polling.workflow.json',import.meta.url)),body=read(polling?'teams-polling.workflow.json':'teams-revisions.workflow.json');
+assert.equal(request('workflows/'+record.id).active,false);
+request('workflows/'+record.id,{method:'PUT',body});const after=request('workflows/'+record.id);
+assert.deepEqual(after.nodes,body.nodes);assert.deepEqual(after.connections,body.connections);assert.equal(after.active,false);
+assert.equal(request('workflows/'+source.id).versionId,source.versionId,'Original chat prototype changed');
+Object.assign(record,{active:after.active,phase:'teams-ready',mode:polling?'polling':'webhook',nodeCount:after.nodes.length,verifiedAt:new Date().toISOString()});
+fs.writeFileSync(new URL('./n8n-workflow.json',import.meta.url),JSON.stringify(record,null,2));console.log(JSON.stringify(record));

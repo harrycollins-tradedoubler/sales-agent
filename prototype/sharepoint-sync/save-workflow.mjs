@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {request,host} from 'file:///C:/Users/harcol/Workflows/Jira%20Automation/scripts/lib/v34j-n8n-api.mjs';
+const recordFile=new URL('./n8n-workflow.json',import.meta.url);
+const record=JSON.parse(fs.readFileSync(recordFile,'utf8'));
+const desired=JSON.parse(fs.readFileSync(new URL('./sharepoint-sync.workflow.json',import.meta.url),'utf8'));
+const before=request('workflows/'+record.id);assert.equal(before.active,false);
+fs.writeFileSync(new URL('./before-sync-install.json',import.meta.url),JSON.stringify(before,null,2));
+request('workflows/'+record.id,{method:'PUT',body:desired});
+const after=request('workflows/'+record.id);assert.equal(after.active,false);
+assert.deepEqual(after.nodes,desired.nodes);assert.deepEqual(after.connections,desired.connections);
+assert.equal(after.nodes.find(node=>node.type==='n8n-nodes-base.scheduleTrigger').disabled,true);
+Object.assign(record,{url:new URL('/workflow/'+record.id,host).href,name:after.name,active:false,scheduleEnabled:false,verifiedAt:new Date().toISOString()});
+fs.writeFileSync(recordFile,JSON.stringify(record,null,2)+'\n');console.log(JSON.stringify(record));
